@@ -1,0 +1,19 @@
+"""Unit tests for execution summary and pytest output parser."""
+
+from __future__ import annotations
+
+from execution.execution_result_parser import parse_pytest_output
+from execution.execution_summary import build_execution_summary
+
+
+def test_build_execution_summary_empty_and_non_empty() -> None:
+    empty = build_execution_summary([])
+    assert empty["total_runs"] == 0 and empty["pass_rate_pct"] == 0.0
+    populated = build_execution_summary([{"total_tests": 10, "passed_tests": 8, "failed_tests": 1, "error_tests": 1, "duration_seconds": 1.25}])
+    assert populated["total_passed"] == 8 and populated["pass_rate_pct"] == 80.0
+
+
+def test_parse_pytest_output_counts() -> None:
+    out = "tests/test_sample.py::test_a PASSED\ntests/test_sample.py::test_b FAILED\n1 passed, 1 failed in 0.25s"
+    parsed = parse_pytest_output(out)
+    assert parsed["passed_tests"] >= 1 or parsed["total_tests"] >= 1
