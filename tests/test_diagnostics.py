@@ -32,3 +32,18 @@ def test_evaluate_project_diagnostics_grading() -> None:
     assert res["grade"] == "A" and res["readiness_score"] >= 85.0
     rollup = rollup_portfolio_diagnostics([res])
     assert rollup["project_count"] == 1 and rollup["grade_distribution"]["A"] == 1
+
+
+def test_diagnostics_api_endpoints(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "diag.db"
+        EXTRACTED_FOLDER = tmp_path / "ext"
+        GENERATED_TESTS_FOLDER = tmp_path / "gen"
+        REPORTS_FOLDER = tmp_path / "rep"
+
+    client = create_app(LocalCfg).test_client()
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    one = client.get(f"/api/projects/{pid}/diagnostics")
+    assert one.status_code == 200 and "grade" in one.get_json()["diagnostics"]
+    port = client.get("/api/analytics/diagnostics")
+    assert port.status_code == 200 and port.get_json()["portfolio"]["project_count"] == 1
