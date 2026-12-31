@@ -37,3 +37,27 @@ def score_function_mutation_defense(
         "scenario_count": len(active),
         "categories_covered": sorted(cats),
     }
+
+
+def score_project_mutation_readiness(
+    project: dict[str, Any],
+    functions: list[dict[str, Any]],
+    test_cases: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Compute overall mutation readiness score and tier for a TestForge project."""
+    by_fn: dict[int, list[dict[str, Any]]] = {}
+    for tc in test_cases:
+        by_fn.setdefault(int(tc["function_id"]), []).append(tc)
+
+    testable = [f for f in functions if f.get("name") != "__init__"]
+    fn_scores = [score_function_mutation_defense(fn, by_fn.get(int(fn["id"]), [])) for fn in testable]
+    avg_defense = round(sum(s["mutation_defense_pct"] for s in fn_scores) / len(fn_scores), 1) if fn_scores else 100.0
+    tier = "Strong" if avg_defense >= 80.0 else ("Moderate" if avg_defense >= 55.0 else "Weak")
+    return {
+        "project_id": project["id"],
+        "project_name": project["name"],
+        "function_count": len(fn_scores),
+        "mutation_readiness_pct": avg_defense,
+        "resilience_tier": tier,
+        "functions": fn_scores,
+    }
