@@ -24,3 +24,16 @@ def test_audit_flags_missing_exception_and_empty_scenarios() -> None:
 def test_build_gap_audit_report_counts_failed_runs() -> None:
     rep = build_gap_audit_report({"id": 7, "name": "Pkg"}, [], [], [{"failed_tests": 2, "error_tests": 0}])
     assert rep["runs_with_failures"] == 1 and rep["compliance_pct"] == 100.0
+
+
+def test_gap_audit_api(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "gap.db"
+        EXTRACTED_FOLDER = tmp_path / "ext"
+        GENERATED_TESTS_FOLDER = tmp_path / "gen"
+        REPORTS_FOLDER = tmp_path / "rep"
+
+    client = create_app(LocalCfg).test_client()
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    assert client.get(f"/api/projects/{pid}/gap-audit").status_code == 200
+    assert client.get("/api/analytics/gap-audit").get_json()["project_count"] == 1
