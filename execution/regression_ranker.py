@@ -65,6 +65,7 @@ def rank_project_regression_queue(
         "tier2_count": tier2,
         "failed_execution_runs": failed_runs,
         "regression_grade": grade,
+        "top_targets": ranked[:5],
         "queue": ranked,
     }
 
