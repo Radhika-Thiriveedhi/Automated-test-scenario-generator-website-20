@@ -8,3 +8,8 @@
 - `GET /api/projects/<id>/functions`, `/scenarios`, `/coverage`, `/recommendations`, `/executions`, `/suites`, `/history`, `/quality-metrics`.
 - `PATCH /api/scenarios/<id>/status` — Update scenario review status (`draft`, `approved`, `edited`, `rejected`).
 - `POST /api/functions/<id>/scenarios` — Create a custom test scenario.
+
+## Analytics & Verification Endpoints
+- `GET /api/projects/<id>/diagnostics` & `GET /api/analytics/diagnostics`
+- `GET /api/projects/<id>/gap-audit` & `GET /api/analytics/gap-audit`
+- `GET /api/projects/<id>/verify-artifacts`
