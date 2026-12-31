@@ -14,6 +14,7 @@ from models.test_suite_model import TestSuiteModel
 from services.coverage_service import get_project_coverage_details
 from services.project_service import load_sample_project
 from services.test_case_service import get_test_quality_metrics
+from services.test_generation_service import create_custom_test_case
 from utils.constants import SCENARIO_STATUSES
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -184,3 +185,26 @@ def api_update_scenario_status(scenario_id: int):
         return jsonify({"error": "Scenario not found"}), 404
     TestCaseModel.update_status(conn, scenario_id, status)
     return jsonify({"id": scenario_id, "status": status})
+
+
+@api_bp.post("/functions/<int:function_id>/scenarios")
+def api_create_custom_scenario(function_id: int):
+    payload = request.get_json(silent=True) or {}
+    title = str(payload.get("title", "")).strip() or "API Custom Scenario"
+    conn = get_db()
+    try:
+        tc_id = create_custom_test_case(
+            conn,
+            function_id=function_id,
+            title=title,
+            raw_args=str(payload.get("raw_args", "[]")),
+            raw_kwargs=str(payload.get("raw_kwargs", "{}")),
+            expected_value_raw=str(payload.get("expected_value", "")),
+            expected_exception=str(payload.get("expected_exception", "")),
+            category=str(payload.get("category", "custom")),
+            priority=str(payload.get("priority", "high")),
+            rationale=str(payload.get("rationale", "Created via REST API")),
+        )
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 404
+    return jsonify({"id": tc_id, "scenario": TestCaseModel.get_by_id(conn, tc_id)}), 201
