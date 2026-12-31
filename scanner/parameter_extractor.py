@@ -5,14 +5,7 @@ from __future__ import annotations
 import ast
 from typing import Any
 
-
-def _safe_unparse(node: ast.AST | None) -> str:
-    if node is None:
-        return ""
-    try:
-        return ast.unparse(node)
-    except Exception:
-        return ""
+from scanner._ast_utils import safe_unparse as _safe_unparse
 
 
 def _infer_type_from_default(default_node: ast.AST | None) -> str:
