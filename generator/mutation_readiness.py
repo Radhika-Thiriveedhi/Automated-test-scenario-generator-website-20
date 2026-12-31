@@ -53,12 +53,14 @@ def score_project_mutation_readiness(
     fn_scores = [score_function_mutation_defense(fn, by_fn.get(int(fn["id"]), [])) for fn in testable]
     avg_defense = round(sum(s["mutation_defense_pct"] for s in fn_scores) / len(fn_scores), 1) if fn_scores else 0.0
     tier = "Strong" if avg_defense >= 80.0 else ("Moderate" if avg_defense >= 55.0 else "Weak")
+    weakest = sorted(fn_scores, key=lambda item: (item["mutation_defense_pct"], item["qualified_name"]))[:5]
     return {
         "project_id": project["id"],
         "project_name": project["name"],
         "function_count": len(fn_scores),
         "mutation_readiness_pct": avg_defense,
         "resilience_tier": tier,
+        "weakest_functions": weakest,
         "functions": fn_scores,
     }
 
