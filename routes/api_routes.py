@@ -5,6 +5,7 @@ from __future__ import annotations
 from flask import Blueprint, current_app, jsonify, request
 
 from analyzer.diagnostics import evaluate_project_diagnostics, rollup_portfolio_diagnostics
+from coverage.coverage_gap_auditor import build_gap_audit_report
 from database.db import get_db
 from models.function_model import FunctionModel
 from models.project_model import ProjectModel
@@ -233,3 +234,29 @@ def api_portfolio_diagnostics():
     conn = get_db()
     scorecards = [_load_project_diagnostics_tuple(conn, p) for p in ProjectModel.list_all(conn)]
     return jsonify({"portfolio": rollup_portfolio_diagnostics(scorecards)})
+
+
+def _load_project_gap_audit(conn, proj: dict) -> dict:
+    pid = int(proj["id"])
+    return build_gap_audit_report(
+        proj,
+        FunctionModel.list_by_project(conn, pid),
+        TestCaseModel.list_by_project(conn, pid),
+        TestSuiteModel.list_executions(conn, pid),
+    )
+
+
+@api_bp.get("/projects/<int:project_id>/gap-audit")
+def api_project_gap_audit(project_id: int):
+    conn = get_db()
+    proj = ProjectModel.get_by_id(conn, project_id)
+    if not proj:
+        return jsonify({"error": "Project not found"}), 404
+    return jsonify({"gap_audit": _load_project_gap_audit(conn, proj)})
+
+
+@api_bp.get("/analytics/gap-audit")
+def api_portfolio_gap_audit():
+    conn = get_db()
+    audits = [_load_project_gap_audit(conn, p) for p in ProjectModel.list_all(conn)]
+    return jsonify({"audits": audits, "project_count": len(audits)})
