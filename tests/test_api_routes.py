@@ -117,3 +117,9 @@ def test_api_scenarios_category_filter(tmp_path: Path) -> None:
     pid = client.post("/api/projects/sample/calculator").get_json()["id"]
     pos = client.get(f"/api/projects/{pid}/scenarios?category=positive").get_json()["scenarios"]
     assert all(s["category"] == "positive" for s in pos)
+
+
+def test_api_patch_missing_scenario(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    resp = client.patch("/api/scenarios/99999/status", json={"status": "approved"})
+    assert resp.status_code == 404
