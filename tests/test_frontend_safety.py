@@ -1,0 +1,15 @@
+"""Static safety checks for JavaScript assets and HTML templates."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_no_unsafe_dom_sinks_in_js() -> None:
+    for js_file in (ROOT / "static" / "js").glob("*.js"):
+        content = js_file.read_text(encoding="utf-8")
+        assert ".innerHTML" not in content, f"Forbidden innerHTML in {js_file.name}"
+        assert ".outerHTML" not in content, f"Forbidden outerHTML in {js_file.name}"
+        assert "eval(" not in content, f"Forbidden eval() in {js_file.name}"
