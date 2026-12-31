@@ -7,6 +7,8 @@ from flask import Blueprint, current_app, jsonify, request
 from analyzer.diagnostics import evaluate_project_diagnostics, rollup_portfolio_diagnostics
 from coverage.coverage_gap_auditor import build_gap_audit_report
 from database.db import get_db
+from execution.artifact_verifier import verify_report_file, verify_suite_file
+from models.report_model import ReportModel
 from models.function_model import FunctionModel
 from models.project_model import ProjectModel
 from models.coverage_model import CoverageModel
@@ -260,3 +262,13 @@ def api_portfolio_gap_audit():
     conn = get_db()
     audits = [_load_project_gap_audit(conn, p) for p in ProjectModel.list_all(conn)]
     return jsonify({"audits": audits, "project_count": len(audits)})
+
+
+@api_bp.get("/projects/<int:project_id>/verify-artifacts")
+def api_verify_project_artifacts(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    suites = [verify_suite_file(s["file_path"]) for s in TestSuiteModel.list_suites(conn, project_id)]
+    reports = [verify_report_file(r["file_path"]) for r in ReportModel.list_all(conn, project_id)]
+    return jsonify({"suite_checks": suites, "report_checks": reports, "all_suites_valid": all(s["syntax_valid"] for s in suites)})
