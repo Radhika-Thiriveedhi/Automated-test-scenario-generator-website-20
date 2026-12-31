@@ -7,3 +7,6 @@
 1. `python scripts/check_quality.py`
 2. `python scripts/verify_platform.py`
 3. `python -m pytest -q`
+
+## PR Verification
+Every feature branch merges cleanly into `main` only when static duplication is zero and all tests pass.
