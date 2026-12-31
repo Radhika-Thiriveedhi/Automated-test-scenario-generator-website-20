@@ -51,3 +51,59 @@ def compute_scenario_readiness_stats(test_cases: list[dict[str, Any]]) -> dict[s
         "approved_ratio_pct": round((approved / len(active)) * 100.0, 1),
         "avg_assertion_quality": round(sum(qualities) / len(active), 1),
     }
+
+
+def _grade_from_score(score: float) -> str:
+    if score >= 85.0:
+        return "A"
+    if score >= 70.0:
+        return "B"
+    if score >= 55.0:
+        return "C"
+    if score >= 40.0:
+        return "D"
+    return "F"
+
+
+def evaluate_project_diagnostics(
+    project: dict[str, Any],
+    functions: list[dict[str, Any]],
+    test_cases: list[dict[str, Any]],
+    coverage: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build complete diagnostic scorecard for a single TestForge project."""
+    fn_stats = compute_function_diagnostic_stats(functions)
+    sc_stats = compute_scenario_readiness_stats(test_cases)
+    cov_score = float((coverage or {}).get("overall_score", 0.0) or 0.0)
+    mi_component = min(100.0, fn_stats["avg_maintainability"])
+    qa_component = sc_stats["avg_assertion_quality"]
+    approval_component = sc_stats["approved_ratio_pct"]
+
+    readiness = round(
+        0.40 * cov_score + 0.25 * qa_component + 0.20 * approval_component + 0.15 * mi_component,
+        1,
+    )
+    return {
+        "project_id": project["id"],
+        "project_name": project["name"],
+        "readiness_score": readiness,
+        "grade": _grade_from_score(readiness),
+        "coverage_score": round(cov_score, 1),
+        "function_stats": fn_stats,
+        "scenario_stats": sc_stats,
+    }
+
+
+def rollup_portfolio_diagnostics(scorecards: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize multi-project readiness distribution ordered by remediation priority."""
+    ordered = sorted(scorecards, key=lambda item: (item["readiness_score"], item["project_name"]))
+    avg_score = round(sum(s["readiness_score"] for s in ordered) / len(ordered), 1) if ordered else 0.0
+    grade_counts: dict[str, int] = {}
+    for sc in ordered:
+        grade_counts[sc["grade"]] = grade_counts.get(sc["grade"], 0) + 1
+    return {
+        "project_count": len(ordered),
+        "average_readiness_score": avg_score,
+        "grade_distribution": grade_counts,
+        "projects": ordered,
+    }
