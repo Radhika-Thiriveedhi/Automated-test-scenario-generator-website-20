@@ -54,3 +54,8 @@ def test_rollup_orders_weakest_first() -> None:
     high = evaluate_project_diagnostics({"id": 1, "name": "Alpha"}, [], [{"status": "approved", "is_duplicate": 0, "assertion_quality_score": 95}], {"overall_score": 95.0})
     res = rollup_portfolio_diagnostics([high, low])
     assert res["projects"][0]["project_name"] == "Beta"
+
+
+def test_empty_portfolio_rollup() -> None:
+    res = rollup_portfolio_diagnostics([])
+    assert res["project_count"] == 0 and res["average_readiness_score"] == 0.0
