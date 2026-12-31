@@ -83,3 +83,10 @@ def test_mutation_endpoint_security_headers(tmp_path: Path) -> None:
     resp = create_app(LocalCfg).test_client().get("/api/analytics/mutation-readiness")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert "no-store" in (resp.headers.get("Cache-Control") or "")
+
+
+def test_weakest_functions_list() -> None:
+    fns = [{"id": 1, "name": "a", "qualified_name": "a"}, {"id": 2, "name": "b", "qualified_name": "b"}]
+    cases = [{"function_id": 2, "category": "positive", "status": "approved", "is_duplicate": 0}]
+    res = score_project_mutation_readiness({"id": 1, "name": "P"}, fns, cases)
+    assert res["weakest_functions"][0]["qualified_name"] == "a"
