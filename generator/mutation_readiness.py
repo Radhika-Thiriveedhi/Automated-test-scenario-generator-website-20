@@ -51,7 +51,7 @@ def score_project_mutation_readiness(
 
     testable = [f for f in functions if f.get("name") != "__init__"]
     fn_scores = [score_function_mutation_defense(fn, by_fn.get(int(fn["id"]), [])) for fn in testable]
-    avg_defense = round(sum(s["mutation_defense_pct"] for s in fn_scores) / len(fn_scores), 1) if fn_scores else 100.0
+    avg_defense = round(sum(s["mutation_defense_pct"] for s in fn_scores) / len(fn_scores), 1) if fn_scores else 0.0
     tier = "Strong" if avg_defense >= 80.0 else ("Moderate" if avg_defense >= 55.0 else "Weak")
     return {
         "project_id": project["id"],
@@ -60,4 +60,18 @@ def score_project_mutation_readiness(
         "mutation_readiness_pct": avg_defense,
         "resilience_tier": tier,
         "functions": fn_scores,
+    }
+
+
+def rollup_portfolio_mutation_readiness(reports: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate project mutation readiness scores ordered from weakest to strongest."""
+    ordered = sorted(reports, key=lambda r: (r["mutation_readiness_pct"], r["project_name"]))
+    avg_pct = round(sum(r["mutation_readiness_pct"] for r in ordered) / len(ordered), 1) if ordered else 0.0
+    weak_count = sum(1 for r in ordered if r["resilience_tier"] == "Weak")
+    return {
+        "project_count": len(ordered),
+        "average_mutation_readiness_pct": avg_pct,
+        "weak_project_count": weak_count,
+        "headline": f"{len(ordered)} project(s) scored; average mutation defense {avg_pct}%",
+        "projects": ordered,
     }
