@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sqlite3
 from typing import Any
 
@@ -11,6 +10,7 @@ from models.coverage_model import CoverageModel
 from models.function_model import FunctionModel
 from models.test_case_model import TestCaseModel
 from recommendations.recommendation_engine import RecommendationEngine
+from utils.helpers import loads_json
 
 
 def recalculate_coverage_and_recommendations(
@@ -39,8 +39,5 @@ def get_project_coverage_details(
     row = CoverageModel.get_latest_by_project(conn, project_id)
     if not row:
         return recalculate_coverage_and_recommendations(conn, project_id)
-    try:
-        details = json.loads(row.get("details_json") or "{}")
-    except Exception:
-        details = {}
+    details = loads_json(row.get("details_json"), default={})
     return {**row, "details": details}
