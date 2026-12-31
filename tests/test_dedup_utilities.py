@@ -57,3 +57,11 @@ def test_query_project_scoped_filters_cleanly(tmp_path: Path) -> None:
         assert len(rows) == 1
     finally:
         conn.close()
+
+
+def test_extract_generator_params() -> None:
+    from generator._scenario_utils import extract_generator_params
+
+    rec = {"parameters": [{"name": "self", "kind": "self"}, {"name": "x", "kind": "positional"}, {"name": "k", "kind": "keyword_only"}]}
+    assert [p["name"] for p in extract_generator_params(rec, False)] == ["x"]
+    assert [p["name"] for p in extract_generator_params(rec, True)] == ["x", "k"]
