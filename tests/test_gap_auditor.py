@@ -51,3 +51,8 @@ def test_gap_audit_missing_project_404(tmp_path: Path) -> None:
         DATABASE_PATH = tmp_path / "gap404.db"
 
     assert create_app(LocalCfg).test_client().get("/api/projects/99999/gap-audit").status_code == 404
+
+
+def test_severity_counts_keys() -> None:
+    res = audit_function_gaps([], [])
+    assert res["severity_counts"] == {"critical": 0, "high": 0, "ok": 0}
