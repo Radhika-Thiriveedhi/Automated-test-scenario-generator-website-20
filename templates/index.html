@@ -2,6 +2,7 @@
 {% block title %}TestForge — Quick AST Sandbox &amp; Workbench{% endblock %}
 {% block topbar_title %}Quick AST Sandbox{% endblock %}
 
+{% from "_macros.html" import kpi_card %}
 {% block content %}
 <div class="tf-page-head">
   <div>
@@ -15,26 +16,10 @@
 </div>
 
 <div class="tf-kpi-grid">
-  <div class="tf-kpi-card accent-rust">
-    <div class="tf-kpi-label">Analyzed Projects</div>
-    <div class="tf-kpi-value">{{ stats.projects }}</div>
-    <div class="tf-kpi-meta">SQLite workspace repositories</div>
-  </div>
-  <div class="tf-kpi-card accent-sage">
-    <div class="tf-kpi-label">Extracted Functions</div>
-    <div class="tf-kpi-value">{{ stats.functions }}</div>
-    <div class="tf-kpi-meta">Functions &amp; class methods</div>
-  </div>
-  <div class="tf-kpi-card accent-amber">
-    <div class="tf-kpi-label">Generated Scenarios</div>
-    <div class="tf-kpi-value">{{ stats.scenarios }}</div>
-    <div class="tf-kpi-meta">Positive, boundary &amp; exception</div>
-  </div>
-  <div class="tf-kpi-card accent-olive">
-    <div class="tf-kpi-label">Average Coverage</div>
-    <div class="tf-kpi-value">{{ stats.avg_coverage }}%</div>
-    <div class="tf-kpi-meta">{{ stats.executions }} isolated Pytest runs</div>
-  </div>
+  {{ kpi_card("rust", "Analyzed Projects", stats.projects, "SQLite workspace repositories") }}
+  {{ kpi_card("sage", "Extracted Functions", stats.functions, "Functions & methods") }}
+  {{ kpi_card("amber", "Generated Scenarios", stats.scenarios, "Positive, boundary & exception") }}
+  {{ kpi_card("olive", "Average Coverage", stats.avg_coverage ~ "%", stats.executions ~ " isolated Pytest runs") }}
 </div>
 
 <div class="row g-3 mb-4">
