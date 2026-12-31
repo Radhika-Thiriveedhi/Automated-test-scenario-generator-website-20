@@ -62,3 +62,12 @@ def test_bulk_approve_and_deduplicate_routes(tmp_path: Path) -> None:
     r1 = client.post("/test-cases/bulk-approve", data={"project_id": str(pid)}, follow_redirects=True)
     r2 = client.post("/test-cases/deduplicate", data={"project_id": str(pid)}, follow_redirects=True)
     assert r1.status_code == 200 and r2.status_code == 200
+
+
+def test_download_suite_file(tmp_path: Path) -> None:
+    client = _web_client(tmp_path)
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    suites = client.get(f"/api/projects/{pid}/suites").get_json()["suites"]
+    assert suites
+    dl = client.get(f"/test-suites/{suites[0]['id']}/download")
+    assert dl.status_code == 200
