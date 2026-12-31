@@ -29,3 +29,15 @@ def test_e2e_sample_project_journey(tmp_path: Path) -> None:
         f"/reports?project_id={pid}",
     ):
         assert client.get(route).status_code == 200
+
+
+def test_e2e_report_preview(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "rep_e2e.db"
+        EXTRACTED_FOLDER = tmp_path / "ext2"
+        GENERATED_TESTS_FOLDER = tmp_path / "gen2"
+        REPORTS_FOLDER = tmp_path / "rep2"
+
+    client = create_app(LocalCfg).test_client()
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    assert client.get(f"/reports/preview/{pid}").status_code == 200
