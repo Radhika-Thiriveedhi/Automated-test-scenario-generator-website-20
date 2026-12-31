@@ -77,6 +77,7 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
         return {
             "app_name": app.config.get("APP_NAME", "TestForge"),
             "app_tagline": app.config.get("APP_TAGLINE", ""),
+            "app_version": app.config.get("APP_VERSION", "1.0.0"),
             "csrf_token": generate_csrf_token,
         }
 
