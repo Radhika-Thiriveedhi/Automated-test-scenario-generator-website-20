@@ -13,3 +13,9 @@ def test_no_unsafe_dom_sinks_in_js() -> None:
         assert ".innerHTML" not in content, f"Forbidden innerHTML in {js_file.name}"
         assert ".outerHTML" not in content, f"Forbidden outerHTML in {js_file.name}"
         assert "eval(" not in content, f"Forbidden eval() in {js_file.name}"
+
+
+def test_templates_contain_no_eval() -> None:
+    for tpl in (ROOT / "templates").rglob("*.html"):
+        content = tpl.read_text(encoding="utf-8")
+        assert "eval(" not in content
