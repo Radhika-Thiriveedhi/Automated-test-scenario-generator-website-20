@@ -85,3 +85,9 @@ def test_api_suites_and_history(tmp_path: Path) -> None:
     pid = client.post("/api/projects/sample/calculator").get_json()["id"]
     assert client.get(f"/api/projects/{pid}/suites").get_json()["count"] >= 1
     assert client.get(f"/api/projects/{pid}/history").get_json()["count"] >= 1
+
+
+def test_api_suites_history_404(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    assert client.get("/api/projects/99999/suites").status_code == 404
+    assert client.get("/api/projects/99999/history").status_code == 404
