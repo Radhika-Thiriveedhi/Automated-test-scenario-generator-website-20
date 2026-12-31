@@ -32,3 +32,18 @@ def test_analysis_sub_views_render(tmp_path: Path) -> None:
     pid = client.post("/api/projects/sample/calculator").get_json()["id"]
     for suffix in ("/analysis", "/functions", "/classes", "/analysis/conditions", "/analysis/complexity", "/parameters"):
         assert client.get(f"{suffix}?project_id={pid}").status_code == 200
+
+
+def test_coverage_and_execution_views_render(tmp_path: Path) -> None:
+    client = _web_client(tmp_path)
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    for url in (
+        f"/coverage?project_id={pid}",
+        f"/coverage/functions?project_id={pid}",
+        f"/coverage/branches?project_id={pid}",
+        f"/coverage/missing?project_id={pid}",
+        f"/execution?project_id={pid}",
+        f"/execution/failed?project_id={pid}",
+        f"/recommendations?project_id={pid}",
+    ):
+        assert client.get(url).status_code == 200
