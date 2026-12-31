@@ -23,3 +23,16 @@ def test_project_delete_cascades_coverage_and_history(tmp_path: Path) -> None:
         assert ProjectModel.list_history(conn, pid) == []
     finally:
         conn.close()
+
+
+def test_update_status_updates_root_and_version(tmp_path: Path) -> None:
+    db_path = tmp_path / "upd.db"
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        pid = ProjectModel.create(conn, name="StatusDemo")
+        ProjectModel.update_status(conn, pid, "analyzed", root_path="/tmp/demo", version_label="v2.0")
+        row = ProjectModel.get_by_id(conn, pid)
+        assert row["status"] == "analyzed" and row["version_label"] == "v2.0"
+    finally:
+        conn.close()
