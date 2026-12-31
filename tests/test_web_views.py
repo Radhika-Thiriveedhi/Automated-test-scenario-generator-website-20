@@ -54,3 +54,11 @@ def test_history_and_suites_views_render(tmp_path: Path) -> None:
     pid = client.post("/api/projects/sample/ecommerce").get_json()["id"]
     assert client.get(f"/history?project_id={pid}").status_code == 200
     assert client.get(f"/test-suites?project_id={pid}").status_code == 200
+
+
+def test_bulk_approve_and_deduplicate_routes(tmp_path: Path) -> None:
+    client = _web_client(tmp_path)
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    r1 = client.post("/test-cases/bulk-approve", data={"project_id": str(pid)}, follow_redirects=True)
+    r2 = client.post("/test-cases/deduplicate", data={"project_id": str(pid)}, follow_redirects=True)
+    assert r1.status_code == 200 and r2.status_code == 200
