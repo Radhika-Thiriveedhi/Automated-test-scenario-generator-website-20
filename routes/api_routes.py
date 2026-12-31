@@ -57,3 +57,13 @@ def api_project_detail(project_id: int):
     functions = FunctionModel.list_by_project(conn, project_id)
     cases = TestCaseModel.list_by_project(conn, project_id)
     return jsonify({"project": proj, "function_count": len(functions), "test_case_count": len(cases)})
+
+
+@api_bp.delete("/projects/<int:project_id>")
+def api_delete_project(project_id: int):
+    conn = get_db()
+    proj = ProjectModel.get_by_id(conn, project_id)
+    if not proj:
+        return jsonify({"error": "Project not found"}), 404
+    ProjectModel.delete(conn, project_id)
+    return jsonify({"deleted": True, "id": project_id})
