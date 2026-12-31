@@ -67,3 +67,19 @@ def test_moderate_tier_classification() -> None:
     fn = {"id": 4, "name": "mod", "boundaries": [{}], "exceptions": [], "branches": []}
     res = score_project_mutation_readiness({"id": 2, "name": "ModProj"}, [fn], [{"function_id": 4, "category": "positive", "status": "approved", "is_duplicate": 0}])
     assert res["resilience_tier"] in ("Weak", "Moderate")
+
+
+def test_portfolio_rollup_ordering() -> None:
+    r_weak = {"project_id": 1, "project_name": "WeakP", "mutation_readiness_pct": 25.0, "resilience_tier": "Weak"}
+    r_strong = {"project_id": 2, "project_name": "StrongP", "mutation_readiness_pct": 90.0, "resilience_tier": "Strong"}
+    out = rollup_portfolio_mutation_readiness([r_strong, r_weak])
+    assert out["weak_project_count"] == 1 and out["projects"][0]["project_name"] == "WeakP"
+
+
+def test_mutation_endpoint_security_headers(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "muthdr.db"
+
+    resp = create_app(LocalCfg).test_client().get("/api/analytics/mutation-readiness")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert "no-store" in (resp.headers.get("Cache-Control") or "")
