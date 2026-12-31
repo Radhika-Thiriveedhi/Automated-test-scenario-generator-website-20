@@ -50,3 +50,11 @@ def test_verify_artifacts_404(tmp_path: Path) -> None:
         DATABASE_PATH = tmp_path / "art404.db"
 
     assert create_app(LocalCfg).test_client().get("/api/projects/99999/verify-artifacts").status_code == 404
+
+
+def test_async_test_and_csv_report(tmp_path: Path) -> None:
+    res = verify_pytest_script_source("async def test_async_ok():\n    assert True\n")
+    assert res["test_function_count"] == 1
+    csv_f = tmp_path / "export.csv"
+    csv_f.write_text("col1,col2\n1,2\n", encoding="utf-8")
+    assert verify_report_file(csv_f)["valid_signature"] is True
