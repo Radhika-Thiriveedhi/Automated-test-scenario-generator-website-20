@@ -72,3 +72,8 @@ def test_top_targets_capped_at_five() -> None:
     fns = [{"id": i, "name": f"f{i}", "cyclomatic_complexity": i} for i in range(1, 9)]
     res = rank_project_regression_queue({"id": 7, "name": "Many"}, fns, [])
     assert len(res["top_targets"]) == 5
+
+
+def test_empty_regression_portfolio() -> None:
+    res = rollup_portfolio_regression_queue([])
+    assert res["project_count"] == 0 and "No projects" in res["headline"]
