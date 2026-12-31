@@ -110,6 +110,8 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
 
     @app.errorhandler(500)
     def internal_error(_err):
+        if request.path.startswith("/api/"):
+            return {"error": "Internal server error", "status": 500}, 500
         return render_template("errors/500.html"), 500
 
     return app
