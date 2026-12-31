@@ -253,3 +253,10 @@ def api_project_gap_audit(project_id: int):
     if not proj:
         return jsonify({"error": "Project not found"}), 404
     return jsonify({"gap_audit": _load_project_gap_audit(conn, proj)})
+
+
+@api_bp.get("/analytics/gap-audit")
+def api_portfolio_gap_audit():
+    conn = get_db()
+    audits = [_load_project_gap_audit(conn, p) for p in ProjectModel.list_all(conn)]
+    return jsonify({"audits": audits, "project_count": len(audits)})
