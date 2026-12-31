@@ -55,3 +55,21 @@ def audit_function_gaps(
         "compliance_pct": compliance_pct,
         "items": items,
     }
+
+
+def build_gap_audit_report(
+    project: dict[str, Any],
+    functions: list[dict[str, Any]],
+    test_cases: list[dict[str, Any]],
+    executions: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Combine structural scenario gap audit with latest execution stability signals."""
+    audit = audit_function_gaps(functions, test_cases)
+    failed_runs = sum(1 for ex in executions if int(ex.get("failed_tests", 0)) > 0 or int(ex.get("error_tests", 0)) > 0)
+    return {
+        "project_id": project["id"],
+        "project_name": project["name"],
+        "execution_runs": len(executions),
+        "runs_with_failures": failed_runs,
+        **audit,
+    }
