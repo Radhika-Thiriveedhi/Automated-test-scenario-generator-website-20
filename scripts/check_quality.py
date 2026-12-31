@@ -48,7 +48,9 @@ def run_quality_check() -> int:
     code_dupes = _scan_dups(py_src, win=6, min_chars=120, strip_comments=True)
     html_dupes = _scan_dups(html_src, win=5, min_chars=100, strip_comments=False)
     print(f"hygiene_issues={hygiene} code_dupes={code_dupes} html_dupes={html_dupes}")
-    return 0 if (hygiene == 0 and code_dupes == 0 and html_dupes == 0) else 1
+    if hygiene or code_dupes or html_dupes:
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
