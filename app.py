@@ -77,6 +77,7 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
         return {
             "app_name": app.config.get("APP_NAME", "TestForge"),
             "app_tagline": app.config.get("APP_TAGLINE", ""),
+            "app_version": app.config.get("APP_VERSION", "1.0.0"),
             "csrf_token": generate_csrf_token,
         }
 
@@ -90,7 +91,15 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
 
     @app.errorhandler(404)
     def not_found(_err):
+        if request.path.startswith("/api/"):
+            return {"error": "Resource not found", "status": 404}, 404
         return render_template("errors/404.html"), 404
+
+    @app.errorhandler(403)
+    def forbidden(err):
+        if request.path.startswith("/api/"):
+            return {"error": str(getattr(err, "description", "Forbidden")), "status": 403}, 403
+        return str(getattr(err, "description", "Forbidden")), 403
 
     @app.errorhandler(413)
     @app.errorhandler(RequestEntityTooLarge)
