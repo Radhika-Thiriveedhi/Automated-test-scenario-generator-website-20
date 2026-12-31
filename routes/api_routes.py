@@ -314,3 +314,10 @@ def api_project_regression_priority(project_id: int):
     if not proj:
         return jsonify({"error": "Project not found"}), 404
     return jsonify({"regression_priority": _load_regression_queue(conn, proj)})
+
+
+@api_bp.get("/analytics/regression-priority")
+def api_portfolio_regression_priority():
+    conn = get_db()
+    queues = [_load_regression_queue(conn, p) for p in ProjectModel.list_all(conn)]
+    return jsonify({"portfolio": rollup_portfolio_regression_queue(queues)})
