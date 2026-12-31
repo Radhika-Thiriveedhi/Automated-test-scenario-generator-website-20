@@ -48,11 +48,15 @@ def audit_function_gaps(
 
     clean_count = sum(1 for item in items if item["severity"] == "ok")
     compliance_pct = round((clean_count / len(items)) * 100.0, 1) if items else 100.0
+    severity_counts = {"critical": 0, "high": 0, "ok": 0}
+    for item in items:
+        severity_counts[item["severity"]] = severity_counts.get(item["severity"], 0) + 1
     return {
         "total_functions": len(items),
         "clean_functions": clean_count,
         "functions_with_gaps": critical_gaps,
         "compliance_pct": compliance_pct,
+        "severity_counts": severity_counts,
         "items": items,
     }
 
