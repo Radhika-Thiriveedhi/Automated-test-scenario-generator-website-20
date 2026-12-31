@@ -25,3 +25,10 @@ def test_projects_and_upload_pages_render(tmp_path: Path) -> None:
     pid = client.post("/api/projects/sample/student_management").get_json()["id"]
     assert client.get(f"/projects/{pid}").status_code == 200
     assert client.get(f"/projects/{pid}/files").status_code == 200
+
+
+def test_analysis_sub_views_render(tmp_path: Path) -> None:
+    client = _web_client(tmp_path)
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    for suffix in ("/analysis", "/functions", "/classes", "/analysis/conditions", "/analysis/complexity", "/parameters"):
+        assert client.get(f"{suffix}?project_id={pid}").status_code == 200
