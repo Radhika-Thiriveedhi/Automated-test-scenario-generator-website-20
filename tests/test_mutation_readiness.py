@@ -90,3 +90,8 @@ def test_weakest_functions_list() -> None:
     cases = [{"function_id": 2, "category": "positive", "status": "approved", "is_duplicate": 0}]
     res = score_project_mutation_readiness({"id": 1, "name": "P"}, fns, cases)
     assert res["weakest_functions"][0]["qualified_name"] == "a"
+
+
+def test_empty_mutation_portfolio() -> None:
+    res = rollup_portfolio_mutation_readiness([])
+    assert res["project_count"] == 0 and res["average_mutation_readiness_pct"] == 0.0
