@@ -47,3 +47,10 @@ def test_coverage_and_execution_views_render(tmp_path: Path) -> None:
         f"/recommendations?project_id={pid}",
     ):
         assert client.get(url).status_code == 200
+
+
+def test_history_and_suites_views_render(tmp_path: Path) -> None:
+    client = _web_client(tmp_path)
+    pid = client.post("/api/projects/sample/ecommerce").get_json()["id"]
+    assert client.get(f"/history?project_id={pid}").status_code == 200
+    assert client.get(f"/test-suites?project_id={pid}").status_code == 200
