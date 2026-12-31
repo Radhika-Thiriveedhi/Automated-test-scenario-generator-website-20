@@ -56,3 +56,13 @@ def test_failed_runs_elevate_grade_c() -> None:
 def test_grade_a_clean_project() -> None:
     res = rank_project_regression_queue({"id": 6, "name": "Clean"}, [{"id": 1, "name": "ok", "cyclomatic_complexity": 1}], [{"function_id": 1, "status": "approved"}], [])
     assert res["regression_grade"] == "Grade A"
+
+
+def test_regression_endpoint_security_headers(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "reghdr.db"
+
+    resp = create_app(LocalCfg).test_client().get("/api/analytics/regression-priority")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+    assert "no-store" in (resp.headers.get("Cache-Control") or "")
