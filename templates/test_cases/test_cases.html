@@ -41,8 +41,7 @@
     <form method="get" class="row g-2 align-items-center">
       <div class="col-md-3">
         <select name="project_id" data-auto-submit class="form-select form-select-sm">
-          <option value="">All Projects</option>
-          {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+          {{ project_options(projects, selected_project_id) }}
         </select>
       </div>
       <div class="col-md-2">
