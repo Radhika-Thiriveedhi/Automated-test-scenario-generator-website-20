@@ -77,3 +77,7 @@ def test_report_model_list_all_empty(tmp_path: Path) -> None:
         assert ReportModel.list_all(conn) == []
     finally:
         conn.close()
+
+
+def test_coverage_service_empty_details() -> None:
+    assert loads_json("{}", default={}) == {}
