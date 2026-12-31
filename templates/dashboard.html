@@ -2,51 +2,25 @@
 {% block title %}Dashboard — TestForge{% endblock %}
 {% block topbar_title %}Analytics Dashboard{% endblock %}
 
+{% from "_macros.html" import kpi_card, project_filter_form %}
 {% block content %}
 <div class="tf-page-head">
   <div>
     <h1 class="tf-page-title">Quality &amp; Test Generation Dashboard</h1>
     <p class="tf-page-subtitle">Cross-project AST coverage, complexity hotspots, Pytest execution results, and assertion quality metrics.</p>
   </div>
-  <form method="get" action="{{ url_for('dashboard.dashboard') }}" class="d-flex align-items-center gap-2">
-    <select name="project_id" id="tfDashProjectFilter" class="form-select form-select-sm" style="min-width: 220px;">
-      <option value="">All Projects</option>
-      {% for p in projects %}
-        <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
-      {% endfor %}
-    </select>
-  </form>
+  {{ project_filter_form(projects, selected_project_id, action=url_for("dashboard.dashboard"), id_attr="tfDashProjectFilter") }}
 </div>
 
 <div class="tf-kpi-grid">
-  <div class="tf-kpi-card accent-rust">
-    <div class="tf-kpi-label">Projects Analyzed</div>
-    <div class="tf-kpi-value">{{ metrics.total_projects }}</div>
-    <div class="tf-kpi-meta">{{ metrics.open_recommendations }} open recommendations</div>
-  </div>
-  <div class="tf-kpi-card accent-sage">
-    <div class="tf-kpi-label">Functions Identified</div>
-    <div class="tf-kpi-value">{{ metrics.total_functions }}</div>
-    <div class="tf-kpi-meta">Avg assertion quality {{ metrics.avg_quality }}/100</div>
-  </div>
-  <div class="tf-kpi-card accent-amber">
-    <div class="tf-kpi-label">Scenarios Generated</div>
-    <div class="tf-kpi-value">{{ metrics.total_scenarios }}</div>
-    <div class="tf-kpi-meta">Across 7 scenario categories</div>
-  </div>
-  <div class="tf-kpi-card accent-olive">
-    <div class="tf-kpi-label">Passed / Failed Runs</div>
-    <div class="tf-kpi-value">{{ metrics.passed_tests }} / {{ metrics.failed_tests }}</div>
-    <div class="tf-kpi-meta">{{ metrics.pass_rate }}% execution pass rate</div>
-  </div>
-  <div class="tf-kpi-card accent-crimson">
-    <div class="tf-kpi-label">Coverage Score</div>
-    <div class="tf-kpi-value">{{ metrics.avg_coverage }}%</div>
-    <div class="tf-kpi-meta">Weighted function + branch + line</div>
-  </div>
+  {{ kpi_card("rust", "Projects Analyzed", metrics.total_projects, metrics.open_recommendations ~ " open recommendations") }}
+  {{ kpi_card("sage", "Functions Identified", metrics.total_functions, "Avg assertion quality " ~ metrics.avg_quality ~ "/100") }}
+  {{ kpi_card("amber", "Scenarios Generated", metrics.total_scenarios, "Across 7 scenario categories") }}
+  {{ kpi_card("olive", "Passed / Failed Runs", metrics.passed_tests ~ " / " ~ metrics.failed_tests, metrics.pass_rate ~ "% execution pass rate") }}
+  {{ kpi_card("crimson", "Coverage Score", metrics.avg_coverage ~ "%", "Weighted function + branch + line") }}
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 tf-dashboard-charts">
   <div class="col-lg-5">
     <div class="tf-card h-100">
       <div class="tf-card-header">
