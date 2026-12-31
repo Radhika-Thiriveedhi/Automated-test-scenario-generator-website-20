@@ -65,3 +65,15 @@ def test_extract_generator_params() -> None:
     rec = {"parameters": [{"name": "self", "kind": "self"}, {"name": "x", "kind": "positional"}, {"name": "k", "kind": "keyword_only"}]}
     assert [p["name"] for p in extract_generator_params(rec, False)] == ["x"]
     assert [p["name"] for p in extract_generator_params(rec, True)] == ["x", "k"]
+
+
+def test_report_model_list_all_empty(tmp_path: Path) -> None:
+    from models.report_model import ReportModel
+
+    db_path = tmp_path / "reps.db"
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        assert ReportModel.list_all(conn) == []
+    finally:
+        conn.close()
