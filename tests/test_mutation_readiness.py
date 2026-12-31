@@ -23,3 +23,9 @@ def test_score_function_mutation_defense_full_vs_partial() -> None:
     ]
     assert score_function_mutation_defense(fn, full_cases)["mutation_defense_pct"] == 100.0
     assert score_function_mutation_defense(fn, full_cases[:1])["mutation_defense_pct"] < 60.0
+
+
+def test_score_project_mutation_readiness_tiers() -> None:
+    fns = [{"id": 1, "name": "__init__"}, {"id": 2, "name": "run", "boundaries": [], "exceptions": [], "branches": []}]
+    res = score_project_mutation_readiness({"id": 10, "name": "Empty"}, fns, [])
+    assert res["function_count"] == 1 and res["resilience_tier"] == "Weak"
