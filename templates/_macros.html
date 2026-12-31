@@ -1,0 +1,29 @@
+{% macro project_filter_form(projects, selected_project_id, action="", id_attr="", select_class="") %}
+<form method="get" {% if action %}action="{{ action }}"{% endif %} class="d-flex align-items-center gap-2">
+  <select name="project_id" {% if id_attr %}id="{{ id_attr }}"{% else %}data-auto-submit{% endif %} class="form-select form-select-sm {{ select_class }}">
+    <option value="">All Projects</option>
+    {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+  </select>
+</form>
+{% endmacro %}
+
+{% macro project_options(projects, selected_project_id) %}
+<option value="">All Projects</option>
+{% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+{% endmacro %}
+
+{% macro kpi_card(accent, label, value, meta="") %}
+<div class="tf-kpi-card accent-{{ accent }}">
+  <div class="tf-kpi-label">{{ label }}</div>
+  <div class="tf-kpi-value">{{ value }}</div>
+  {% if meta %}<div class="tf-kpi-meta">{{ meta }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro table_card_open() %}
+<div class="tf-card"><div class="table-responsive"><table class="tf-table">
+{% endmacro %}
+
+{% macro table_card_close() %}
+</tbody></table></div></div>
+{% endmacro %}
