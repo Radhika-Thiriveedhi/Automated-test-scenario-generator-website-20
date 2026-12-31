@@ -22,3 +22,9 @@ def test_scan_engine_ignores_pycache(tmp_path: Path) -> None:
     res = ScanEngine().scan(tmp_path)
     assert len(res["files"]) == 1
     assert len(res["files"][0]["functions"]) == 1
+
+
+def test_scan_engine_handles_syntax_error(tmp_path: Path) -> None:
+    (tmp_path / "broken.py").write_text("def oops(:\n", encoding="utf-8")
+    res = ScanEngine().scan(tmp_path)
+    assert res["files"][0]["syntax_valid"] is False
