@@ -17,3 +17,11 @@ def test_parse_pytest_output_counts() -> None:
     out = "tests/test_sample.py::test_a PASSED\ntests/test_sample.py::test_b FAILED\n1 passed, 1 failed in 0.25s"
     parsed = parse_pytest_output(out)
     assert parsed["passed_tests"] >= 1 or parsed["total_tests"] >= 1
+
+
+def test_multi_run_execution_summary() -> None:
+    res = build_execution_summary([
+        {"total_tests": 4, "passed_tests": 4, "failed_tests": 0, "error_tests": 0, "duration_seconds": 0.4},
+        {"total_tests": 6, "passed_tests": 6, "failed_tests": 0, "error_tests": 0, "duration_seconds": 0.6},
+    ])
+    assert res["total_runs"] == 2 and res["pass_rate_pct"] == 100.0
