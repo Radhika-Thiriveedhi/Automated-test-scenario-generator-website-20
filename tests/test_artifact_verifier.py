@@ -43,3 +43,10 @@ def test_missing_suite_and_bad_pdf(tmp_path: Path) -> None:
     bad_pdf = tmp_path / "fake.pdf"
     bad_pdf.write_bytes(b"NOT_A_PDF")
     assert verify_report_file(bad_pdf)["valid_signature"] is False
+
+
+def test_verify_artifacts_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "art404.db"
+
+    assert create_app(LocalCfg).test_client().get("/api/projects/99999/verify-artifacts").status_code == 404
