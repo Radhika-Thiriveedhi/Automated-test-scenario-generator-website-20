@@ -71,3 +71,10 @@ def test_api_sample_full_flow(tmp_path: Path) -> None:
     assert qual.status_code == 200
     execs = client.get(f"/api/projects/{pid}/executions")
     assert execs.status_code == 200
+
+
+def test_api_missing_sample_and_project(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    assert client.post("/api/projects/sample/unknown_key").status_code == 404
+    assert client.get("/api/projects/99999/coverage").status_code == 404
+    assert client.get("/api/projects/99999/recommendations").status_code == 404
