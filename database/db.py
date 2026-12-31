@@ -63,3 +63,10 @@ def query_one(
     cur = conn.execute(sql, tuple(params))
     row = cur.fetchone()
     return dict(row) if row is not None else None
+
+
+def query_scalar(conn: sqlite3.Connection, sql: str, params: Iterable[Any] = ()) -> Any:
+    """Execute a single-value scalar query and return the first column or None."""
+    cur = conn.execute(sql, tuple(params))
+    row = cur.fetchone()
+    return row[0] if row is not None else None
