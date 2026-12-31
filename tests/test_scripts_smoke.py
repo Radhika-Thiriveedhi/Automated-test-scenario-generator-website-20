@@ -33,3 +33,11 @@ def test_scan_dups_unique_files(tmp_path) -> None:
     a.write_text("alpha = 1\n", encoding="utf-8")
     b.write_text("beta = 2\n", encoding="utf-8")
     assert _scan_dups([a, b], win=6, min_chars=120, strip_comments=True) == 0
+
+
+def test_core_docs_exist() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent / "docs"
+    for name in ("ARCHITECTURE.md", "SECURITY.md", "API_REFERENCE.md", "CONTRIBUTORS.md"):
+        assert (root / name).is_file() and (root / name).stat().st_size > 50
