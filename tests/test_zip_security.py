@@ -24,3 +24,11 @@ def test_safe_extract_zip_extracts_valid_python_files(tmp_path: Path) -> None:
         zf.writestr("pkg/mod.py", "def ok():\n    return 1\n")
     extracted = validate_and_extract_zip(archive, tmp_path / "out")
     assert any(p.name == "mod.py" for p in extracted)
+
+
+def test_safe_extract_zip_empty(tmp_path: Path) -> None:
+    archive = tmp_path / "empty.zip"
+    with zipfile.ZipFile(archive, "w"):
+        pass
+    res = validate_and_extract_zip(archive, tmp_path / "empty_out")
+    assert res == []
