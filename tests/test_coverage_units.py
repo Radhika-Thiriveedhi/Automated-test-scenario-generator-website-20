@@ -20,3 +20,10 @@ def test_coverage_analyzer_flags_untested_functions() -> None:
     res = CoverageAnalyzer().analyze(fns, [])
     assert res["function_coverage_pct"] == 0.0
     assert len(res["details"]["missing_gaps"]) >= 1
+
+
+def test_coverage_analyzer_with_case() -> None:
+    fns = [{"id": 1, "name": "foo", "qualified_name": "foo", "loc": 5, "cyclomatic_complexity": 1, "branches": [{"branch_id": "B1"}], "boundaries": [], "exceptions": []}]
+    cases = [{"id": 1, "function_id": 1, "category": "positive", "status": "approved", "is_duplicate": 0, "covered_branches": ["B1"]}]
+    res = CoverageAnalyzer().analyze(fns, cases)
+    assert res["function_coverage_pct"] == 100.0
