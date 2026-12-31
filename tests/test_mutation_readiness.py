@@ -29,3 +29,25 @@ def test_score_project_mutation_readiness_tiers() -> None:
     fns = [{"id": 1, "name": "__init__"}, {"id": 2, "name": "run", "boundaries": [], "exceptions": [], "branches": []}]
     res = score_project_mutation_readiness({"id": 10, "name": "Empty"}, fns, [])
     assert res["function_count"] == 1 and res["resilience_tier"] == "Weak"
+
+
+def test_mutation_readiness_api_routes(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "mut.db"
+        EXTRACTED_FOLDER = tmp_path / "ext"
+        GENERATED_TESTS_FOLDER = tmp_path / "gen"
+        REPORTS_FOLDER = tmp_path / "rep"
+
+    client = create_app(LocalCfg).test_client()
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    r_one = client.get(f"/api/projects/{pid}/mutation-readiness")
+    assert r_one.status_code == 200 and r_one.get_json()["mutation_readiness"]["function_count"] >= 1
+    r_all = client.get("/api/analytics/mutation-readiness")
+    assert r_all.status_code == 200 and r_all.get_json()["portfolio"]["project_count"] == 1
+
+
+def test_mutation_readiness_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "mut404.db"
+
+    assert create_app(LocalCfg).test_client().get("/api/projects/99999/mutation-readiness").status_code == 404
