@@ -12,6 +12,8 @@ from execution.execution_summary import build_execution_summary
 from models.test_case_model import TestCaseModel
 from models.test_suite_model import TestSuiteModel
 from services.coverage_service import get_project_coverage_details
+from services.project_service import load_sample_project
+from services.test_case_service import get_test_quality_metrics
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -124,3 +126,28 @@ def api_dashboard_summary():
     projects = ProjectModel.list_all(conn)
     executions = TestSuiteModel.list_executions(conn)
     return jsonify({"total_projects": len(projects), "execution_summary": build_execution_summary(executions)})
+
+
+@api_bp.post("/projects/sample/<string:sample_key>")
+def api_load_sample(sample_key: str):
+    conn = get_db()
+    try:
+        pid = load_sample_project(
+            conn,
+            sample_key,
+            sample_root_dir=current_app.config["SAMPLE_PROJECTS_DIR"],
+            extracted_base_dir=current_app.config["EXTRACTED_FOLDER"],
+            generated_tests_dir=current_app.config["GENERATED_TESTS_FOLDER"],
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        return jsonify({"error": str(exc)}), 404
+    return jsonify({"id": pid, "project": ProjectModel.get_by_id(conn, pid)}), 201
+
+
+@api_bp.get("/projects/<int:project_id>/quality-metrics")
+def api_quality_metrics(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    cases = TestCaseModel.list_by_project(conn, project_id)
+    return jsonify({"quality": get_test_quality_metrics(cases)})
