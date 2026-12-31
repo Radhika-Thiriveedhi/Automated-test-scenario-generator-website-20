@@ -3,25 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
-from flask import (
-    Blueprint,
-    Response,
-    abort,
-    current_app,
-    flash,
-    redirect,
-    render_template,
-    request,
-    send_file,
-    url_for,
-)
+from flask import (Blueprint, Response, abort, current_app, flash, redirect, render_template, request, send_file, url_for)
 
 from database.db import get_db
-from models.function_model import FunctionModel
 from models.project_model import ProjectModel
 from models.report_model import ReportModel
-from models.test_case_model import TestCaseModel
+from models.function_model import FunctionModel
 from models.test_suite_model import TestSuiteModel
+from models.test_case_model import TestCaseModel
 from services.coverage_service import get_project_coverage_details
 from services.report_service import export_scenarios_csv, generate_pdf_report
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from database.db import query_all, query_one
+from database.db import query_one, query_project_scoped
 
 
 class ReportModel:
@@ -32,26 +32,16 @@ class ReportModel:
 
     @staticmethod
     def list_all(conn: sqlite3.Connection, project_id: int | None = None) -> list[dict[str, Any]]:
-        if project_id is not None:
-            return query_all(
-                conn,
-                """
-                SELECT rp.*, p.name AS project_name
-                FROM reports rp
-                JOIN projects p ON p.id = rp.project_id
-                WHERE rp.project_id = ?
-                ORDER BY rp.id DESC
-                """,
-                (project_id,),
-            )
-        return query_all(
+        return query_project_scoped(
             conn,
             """
             SELECT rp.*, p.name AS project_name
             FROM reports rp
             JOIN projects p ON p.id = rp.project_id
-            ORDER BY rp.id DESC
             """,
+            "rp.project_id",
+            "ORDER BY rp.id DESC",
+            project_id=project_id,
         )
 
     @staticmethod

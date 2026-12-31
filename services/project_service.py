@@ -31,14 +31,7 @@ SAMPLE_CATALOG = {
 }
 
 
-def create_project(
-    conn: sqlite3.Connection,
-    name: str,
-    description: str = "",
-    source_type: str = "upload_py",
-    root_path: str = "",
-    version_label: str = "v1.0",
-) -> int:
+def create_project(conn: sqlite3.Connection, name: str, description: str = "", source_type: str = "upload_py", root_path: str = "", version_label: str = "v1.0") -> int:
     """Create a new project record."""
     return ProjectModel.create(
         conn,
