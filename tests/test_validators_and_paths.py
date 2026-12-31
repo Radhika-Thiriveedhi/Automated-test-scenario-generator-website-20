@@ -42,3 +42,10 @@ def test_source_validator_checks() -> None:
 def test_sanitize_filename_edge_cases() -> None:
     assert sanitize_filename("foo/bar\\baz.py").endswith("baz.py") or "baz" in sanitize_filename("foo/bar\\baz.py")
     assert sanitize_filename("") != ""
+
+
+def test_sibling_prefix_trap_blocked(tmp_path: Path) -> None:
+    base = tmp_path / "proj"
+    base.mkdir()
+    evil = tmp_path / "proj_evil" / "secret.py"
+    assert is_within_directory(evil, base) is False
