@@ -51,7 +51,7 @@ def score_project_mutation_readiness(
 
     testable = [f for f in functions if f.get("name") != "__init__"]
     fn_scores = [score_function_mutation_defense(fn, by_fn.get(int(fn["id"]), [])) for fn in testable]
-    avg_defense = round(sum(s["mutation_defense_pct"] for s in fn_scores) / len(fn_scores), 1) if fn_scores else 100.0
+    avg_defense = round(sum(s["mutation_defense_pct"] for s in fn_scores) / len(fn_scores), 1) if fn_scores else 0.0
     tier = "Strong" if avg_defense >= 80.0 else ("Moderate" if avg_defense >= 55.0 else "Weak")
     return {
         "project_id": project["id"],
