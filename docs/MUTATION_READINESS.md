@@ -14,3 +14,8 @@
 ## Endpoints
 - `GET /api/projects/<id>/mutation-readiness`
 - `GET /api/analytics/mutation-readiness`
+
+## Verification
+Run `python -m pytest tests/test_mutation_readiness.py -q`.
+
+Status: Milestone Complete (`@23471a4392`).
