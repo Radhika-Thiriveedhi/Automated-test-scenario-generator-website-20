@@ -18,3 +18,4 @@ Every feature branch merges cleanly into `main` only when static duplication is 
 
 ## Feature Analytics Contributors
 - **Nagaphanisree Meesala (`@23471a4392`)** — `generator/mutation_readiness.py`, `/api/analytics/mutation-readiness*`, and `docs/MUTATION_READINESS.md`.
+- **Revathi Miriyam (`@revathimiriyam8-lab`)** — `execution/regression_ranker.py`, `/api/analytics/regression-priority*`, and `docs/REGRESSION_PRIORITY.md`.

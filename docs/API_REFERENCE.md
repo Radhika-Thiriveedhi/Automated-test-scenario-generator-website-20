@@ -14,3 +14,4 @@
 - `GET /api/projects/<id>/gap-audit` & `GET /api/analytics/gap-audit`
 - `GET /api/projects/<id>/verify-artifacts`
 - `GET /api/projects/<id>/mutation-readiness` & `GET /api/analytics/mutation-readiness`
+- `GET /api/projects/<id>/regression-priority` & `GET /api/analytics/regression-priority`
