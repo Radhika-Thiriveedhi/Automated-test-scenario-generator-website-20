@@ -85,3 +85,15 @@ def query_project_scoped(
         order_clause = order_project_sql or order_all_sql
         return query_all(conn, f"{select_from_sql} WHERE {where_column} = ? {order_clause}", (project_id,))
     return query_all(conn, f"{select_from_sql} {order_all_sql}")
+
+
+__all__ = [
+    "close_db",
+    "get_connection",
+    "get_db",
+    "init_db",
+    "query_all",
+    "query_one",
+    "query_project_scoped",
+    "query_scalar",
+]
