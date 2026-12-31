@@ -44,3 +44,11 @@ def test_api_projects_crud_flow(tmp_path: Path) -> None:
     deleted = client.delete(f"/api/projects/{pid}")
     assert deleted.status_code == 200
     assert client.get(f"/api/projects/{pid}").status_code == 404
+
+
+def test_api_list_projects(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    client.post("/api/projects", json={"name": "Alpha"})
+    resp = client.get("/api/projects")
+    assert resp.status_code == 200
+    assert len(resp.get_json()["projects"]) == 1
