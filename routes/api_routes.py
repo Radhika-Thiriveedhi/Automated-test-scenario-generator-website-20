@@ -287,3 +287,10 @@ def api_project_mutation_readiness(project_id: int):
     if not proj:
         return jsonify({"error": "Project not found"}), 404
     return jsonify({"mutation_readiness": _load_mutation_report(conn, proj)})
+
+
+@api_bp.get("/analytics/mutation-readiness")
+def api_portfolio_mutation_readiness():
+    conn = get_db()
+    reports = [_load_mutation_report(conn, p) for p in ProjectModel.list_all(conn)]
+    return jsonify({"portfolio": rollup_portfolio_mutation_readiness(reports)})
