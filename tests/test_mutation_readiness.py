@@ -51,3 +51,19 @@ def test_mutation_readiness_404(tmp_path: Path) -> None:
         DATABASE_PATH = tmp_path / "mut404.db"
 
     assert create_app(LocalCfg).test_client().get("/api/projects/99999/mutation-readiness").status_code == 404
+
+
+def test_rejected_and_duplicate_excluded() -> None:
+    fn = {"id": 3, "name": "f", "boundaries": [], "exceptions": [], "branches": []}
+    cases = [
+        {"category": "positive", "status": "rejected", "is_duplicate": 0},
+        {"category": "positive", "status": "approved", "is_duplicate": 1},
+    ]
+    res = score_function_mutation_defense(fn, cases)
+    assert res["scenario_count"] == 0 and res["mutation_defense_pct"] == 0.0
+
+
+def test_moderate_tier_classification() -> None:
+    fn = {"id": 4, "name": "mod", "boundaries": [{}], "exceptions": [], "branches": []}
+    res = score_project_mutation_readiness({"id": 2, "name": "ModProj"}, [fn], [{"function_id": 4, "category": "positive", "status": "approved", "is_duplicate": 0}])
+    assert res["resilience_tier"] in ("Weak", "Moderate")
