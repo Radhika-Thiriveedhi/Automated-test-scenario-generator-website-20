@@ -151,3 +151,12 @@ def api_quality_metrics(project_id: int):
         return jsonify({"error": "Project not found"}), 404
     cases = TestCaseModel.list_by_project(conn, project_id)
     return jsonify({"quality": get_test_quality_metrics(cases)})
+
+
+@api_bp.get("/projects/<int:project_id>/suites")
+def api_project_suites(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    suites = TestSuiteModel.list_suites(conn, project_id)
+    return jsonify({"suites": suites, "count": len(suites)})
