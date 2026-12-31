@@ -91,3 +91,12 @@ def test_api_suites_history_404(tmp_path: Path) -> None:
     client = _client(tmp_path)
     assert client.get("/api/projects/99999/suites").status_code == 404
     assert client.get("/api/projects/99999/history").status_code == 404
+
+
+def test_api_patch_scenario_status(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    first_id = client.get(f"/api/projects/{pid}/scenarios").get_json()["scenarios"][0]["id"]
+    assert client.patch(f"/api/scenarios/{first_id}/status", json={"status": "bogus"}).status_code == 400
+    ok = client.patch(f"/api/scenarios/{first_id}/status", json={"status": "approved"})
+    assert ok.status_code == 200 and ok.get_json()["status"] == "approved"
