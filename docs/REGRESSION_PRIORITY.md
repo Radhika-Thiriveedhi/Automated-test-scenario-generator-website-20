@@ -10,3 +10,6 @@
 ## REST API
 - `GET /api/projects/<id>/regression-priority`
 - `GET /api/analytics/regression-priority`
+
+## Verification
+Run `python -m pytest tests/test_regression_priority.py -q`.
