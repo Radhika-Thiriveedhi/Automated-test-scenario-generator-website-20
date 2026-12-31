@@ -7,6 +7,7 @@ from flask import Blueprint, current_app, jsonify, request
 from analyzer.diagnostics import evaluate_project_diagnostics, rollup_portfolio_diagnostics
 from coverage.coverage_gap_auditor import build_gap_audit_report
 from database.db import get_db
+from execution.regression_ranker import rank_project_regression_queue, rollup_portfolio_regression_queue
 from generator.mutation_readiness import rollup_portfolio_mutation_readiness, score_project_mutation_readiness
 from execution.artifact_verifier import verify_report_file, verify_suite_file
 from models.report_model import ReportModel
@@ -294,3 +295,29 @@ def api_portfolio_mutation_readiness():
     conn = get_db()
     reports = [_load_mutation_report(conn, p) for p in ProjectModel.list_all(conn)]
     return jsonify({"portfolio": rollup_portfolio_mutation_readiness(reports)})
+
+
+def _load_regression_queue(conn, proj: dict) -> dict:
+    pid = int(proj["id"])
+    return rank_project_regression_queue(
+        proj,
+        FunctionModel.list_by_project(conn, pid),
+        TestCaseModel.list_by_project(conn, pid),
+        TestSuiteModel.list_executions(conn, pid),
+    )
+
+
+@api_bp.get("/projects/<int:project_id>/regression-priority")
+def api_project_regression_priority(project_id: int):
+    conn = get_db()
+    proj = ProjectModel.get_by_id(conn, project_id)
+    if not proj:
+        return jsonify({"error": "Project not found"}), 404
+    return jsonify({"regression_priority": _load_regression_queue(conn, proj)})
+
+
+@api_bp.get("/analytics/regression-priority")
+def api_portfolio_regression_priority():
+    conn = get_db()
+    queues = [_load_regression_queue(conn, p) for p in ProjectModel.list_all(conn)]
+    return jsonify({"portfolio": rollup_portfolio_regression_queue(queues)})
