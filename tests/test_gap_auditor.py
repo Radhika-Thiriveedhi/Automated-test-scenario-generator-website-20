@@ -44,3 +44,10 @@ def test_under_branched_flag_triggers() -> None:
     cases = [{"id": 1, "function_id": 5, "category": "positive", "status": "approved", "is_duplicate": 0}]
     res = audit_function_gaps(fns, cases)
     assert "under_branched" in res["items"][0]["missing_flags"]
+
+
+def test_gap_audit_missing_project_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "gap404.db"
+
+    assert create_app(LocalCfg).test_client().get("/api/projects/99999/gap-audit").status_code == 404
