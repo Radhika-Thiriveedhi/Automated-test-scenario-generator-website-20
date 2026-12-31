@@ -25,3 +25,16 @@ def test_multi_run_execution_summary() -> None:
         {"total_tests": 6, "passed_tests": 6, "failed_tests": 0, "error_tests": 0, "duration_seconds": 0.6},
     ])
     assert res["total_runs"] == 2 and res["pass_rate_pct"] == 100.0
+
+
+def test_api_execution_endpoint_empty_runs(tmp_path) -> None:
+    from app import create_app
+    from config import TestingConfig
+
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "exec_ep.db"
+
+    client = create_app(LocalCfg).test_client()
+    pid = client.post("/api/projects", json={"name": "ExecProj"}).get_json()["id"]
+    res = client.get(f"/api/projects/{pid}/executions")
+    assert res.status_code == 200 and res.get_json()["summary"]["total_runs"] == 0
