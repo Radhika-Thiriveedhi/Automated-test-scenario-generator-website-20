@@ -61,3 +61,42 @@ def build_evaluated_assertion(
         "expected_exception": exp_exc,
         "resolved": bool(outcome["resolved"]),
     }
+
+
+def format_input_display(args: list[Any], kwargs: dict[str, Any]) -> str:
+    """Format positional and keyword call arguments for UI display."""
+    parts = [repr(a) for a in args] + [f"{k}={repr(v)}" for k, v in kwargs.items()]
+    return ", ".join(parts) or "()"
+
+
+def make_scenario_dict(
+    title: str,
+    test_function_name: str,
+    category: str,
+    input_args: list[Any],
+    input_kwargs: dict[str, Any],
+    eval_info: dict[str, Any],
+    actual_behavior_note: str,
+    priority: str,
+    rationale: str,
+    covered_branches: list[str] | None = None,
+) -> dict[str, Any]:
+    """Assemble a standardized scenario dictionary from evaluated assertion info."""
+    return {
+        "title": title,
+        "test_function_name": test_function_name,
+        "category": category,
+        "input_args": input_args,
+        "input_kwargs": input_kwargs,
+        "input_display": format_input_display(input_args, input_kwargs),
+        "expected_behavior": eval_info["expected_behavior"],
+        "expected_value": eval_info["expected_value"],
+        "expected_exception": eval_info["expected_exception"],
+        "actual_behavior_note": actual_behavior_note,
+        "assertion_code": eval_info["assertion_code"],
+        "assertion_quality_score": eval_info["assertion_quality_score"],
+        "priority": priority,
+        "status": "approved" if eval_info["resolved"] else "draft",
+        "covered_branches": list(covered_branches or []),
+        "rationale": rationale,
+    }
