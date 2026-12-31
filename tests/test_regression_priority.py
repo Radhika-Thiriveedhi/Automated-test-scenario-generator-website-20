@@ -39,3 +39,10 @@ def test_regression_api_endpoints(tmp_path: Path) -> None:
     assert r1.status_code == 200 and r1.get_json()["regression_priority"]["function_count"] >= 1
     r2 = client.get("/api/analytics/regression-priority")
     assert r2.status_code == 200 and r2.get_json()["portfolio"]["project_count"] == 1
+
+
+def test_regression_api_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "reg404.db"
+
+    assert create_app(LocalCfg).test_client().get("/api/projects/99999/regression-priority").status_code == 404
