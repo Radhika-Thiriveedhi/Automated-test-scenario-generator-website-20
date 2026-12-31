@@ -14,6 +14,7 @@ from models.test_suite_model import TestSuiteModel
 from services.coverage_service import get_project_coverage_details
 from services.project_service import load_sample_project
 from services.test_case_service import get_test_quality_metrics
+from utils.constants import SCENARIO_STATUSES
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -169,3 +170,17 @@ def api_project_history(project_id: int):
         return jsonify({"error": "Project not found"}), 404
     history = ProjectModel.list_history(conn, project_id)
     return jsonify({"history": history, "count": len(history)})
+
+
+@api_bp.patch("/scenarios/<int:scenario_id>/status")
+def api_update_scenario_status(scenario_id: int):
+    payload = request.get_json(silent=True) or {}
+    status = str(payload.get("status", "")).strip().lower()
+    if status not in SCENARIO_STATUSES:
+        return jsonify({"error": f"Invalid status; expected one of {SCENARIO_STATUSES}"}), 400
+    conn = get_db()
+    tc = TestCaseModel.get_by_id(conn, scenario_id)
+    if not tc:
+        return jsonify({"error": "Scenario not found"}), 404
+    TestCaseModel.update_status(conn, scenario_id, status)
+    return jsonify({"id": scenario_id, "status": status})
