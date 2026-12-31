@@ -37,6 +37,11 @@ class Config:
     ALLOWED_EXTENSIONS = {".py", ".zip"}
 
     EXECUTION_TIMEOUT_SECONDS = 15
+
+    @classmethod
+    def has_custom_secret(cls) -> bool:
+        """Return True when TESTFORGE_SECRET_KEY is overridden outside development defaults."""
+        return bool(os.environ.get("TESTFORGE_SECRET_KEY", "").strip())
     SEED_DEMO_DATA = True
 
 
