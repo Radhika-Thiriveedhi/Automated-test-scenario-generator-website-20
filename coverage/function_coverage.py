@@ -6,17 +6,26 @@ import json
 from typing import Any
 
 
-def compute_function_coverage(
+def index_active_test_cases(
     functions: list[dict[str, Any]],
     test_cases: list[dict[str, Any]],
-) -> dict[str, Any]:
-    """Identify tested vs untested non-constructor functions across a project."""
+) -> tuple[list[dict[str, Any]], dict[int, list[dict[str, Any]]]]:
+    """Return non-constructor functions paired with active non-duplicate test cases per function."""
     testable = [fn for fn in functions if fn.get("name") != "__init__"]
     tests_by_fn: dict[int, list[dict[str, Any]]] = {}
     for tc in test_cases:
         if tc.get("status") == "rejected" or tc.get("is_duplicate"):
             continue
         tests_by_fn.setdefault(int(tc["function_id"]), []).append(tc)
+    return testable, tests_by_fn
+
+
+def compute_function_coverage(
+    functions: list[dict[str, Any]],
+    test_cases: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Identify tested vs untested non-constructor functions across a project."""
+    testable, tests_by_fn = index_active_test_cases(functions, test_cases)
 
     per_function: list[dict[str, Any]] = []
     tested_count = 0

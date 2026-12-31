@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from coverage.function_coverage import index_active_test_cases
 from utils.helpers import loads_json
 
 
@@ -12,12 +13,7 @@ def compute_branch_coverage(
     test_cases: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Compute AST branch coverage from mapped test scenarios per function."""
-    testable = [fn for fn in functions if fn.get("name") != "__init__"]
-    tests_by_fn: dict[int, list[dict[str, Any]]] = {}
-    for tc in test_cases:
-        if tc.get("status") == "rejected" or tc.get("is_duplicate"):
-            continue
-        tests_by_fn.setdefault(int(tc["function_id"]), []).append(tc)
+    testable, tests_by_fn = index_active_test_cases(functions, test_cases)
 
     total_branches = 0
     covered_branches = 0
