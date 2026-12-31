@@ -46,3 +46,8 @@ def test_regression_api_404(tmp_path: Path) -> None:
         DATABASE_PATH = tmp_path / "reg404.db"
 
     assert create_app(LocalCfg).test_client().get("/api/projects/99999/regression-priority").status_code == 404
+
+
+def test_failed_runs_elevate_grade_c() -> None:
+    res = rank_project_regression_queue({"id": 5, "name": "Flaky"}, [{"id": 1, "name": "ok", "cyclomatic_complexity": 1}], [{"function_id": 1, "status": "approved"}], [{"failed_tests": 1}])
+    assert res["regression_grade"] == "Grade C" and res["failed_execution_runs"] == 1
