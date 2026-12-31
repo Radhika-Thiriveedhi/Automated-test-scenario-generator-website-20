@@ -37,3 +37,10 @@ def test_gap_audit_api(tmp_path: Path) -> None:
     pid = client.post("/api/projects/sample/calculator").get_json()["id"]
     assert client.get(f"/api/projects/{pid}/gap-audit").status_code == 200
     assert client.get("/api/analytics/gap-audit").get_json()["project_count"] == 1
+
+
+def test_under_branched_flag_triggers() -> None:
+    fns = [{"id": 5, "name": "branchy", "qualified_name": "branchy", "cyclomatic_complexity": 4, "branches": [{"branch_id": "B1"}, {"branch_id": "B2"}, {"branch_id": "B3"}], "exceptions": []}]
+    cases = [{"id": 1, "function_id": 5, "category": "positive", "status": "approved", "is_duplicate": 0}]
+    res = audit_function_gaps(fns, cases)
+    assert "under_branched" in res["items"][0]["missing_flags"]
