@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from generator.assertion_generator import evaluate_static_outcome, generate_assertion, score_assertion_quality
-from generator.positive_test_generator import _format_call
+from generator._scenario_utils import build_evaluated_assertion, extract_generator_params, make_scenario_dict
 from utils.constants import DEFAULT_VALID_VALUES
 from utils.validators import validate_identifier
 
@@ -22,10 +21,7 @@ def generate_boundary_tests(
     if not boundaries:
         return []
 
-    params = [
-        p for p in func_record.get("parameters", [])
-        if p.get("kind") not in ("self", "cls", "var_positional", "var_keyword", "keyword_only")
-    ]
+    params = extract_generator_params(func_record, include_keyword_only=False)
     if not params:
         return []
 
@@ -54,51 +50,32 @@ def generate_boundary_tests(
 
             args = list(base_args)
             args[pidx] = candidate_val
-            outcome = evaluate_static_outcome(func_record, args, {}, self_defaults=self_defaults)
-            call_expr = _format_call(func_record, args, {})
-
-            if outcome["resolved"] and outcome["kind"] == "raise":
-                assertion = generate_assertion(call_expr, expected_exception=outcome["exception"])
-                exp_behavior = f"Raises {outcome['exception']} at boundary {pname}={repr(candidate_val)}"
-                exp_val = ""
-                exp_exc = outcome["exception"]
-            elif outcome["resolved"] and outcome["kind"] == "return":
-                assertion = generate_assertion(call_expr, expected_value=outcome["value"], has_exact_value=True)
-                exp_behavior = f"Returns {repr(outcome['value'])} at boundary {pname}={repr(candidate_val)}"
-                exp_val = repr(outcome["value"])
-                exp_exc = ""
-            else:
-                assertion = generate_assertion(
-                    call_expr,
-                    has_exact_value=False,
-                    inferred_return_type=func_record.get("inferred_return_type", "Any"),
-                )
-                exp_behavior = f"Boundary check at {pname}={repr(candidate_val)} (review expected result)"
-                exp_val = ""
-                exp_exc = ""
+            eval_info = build_evaluated_assertion(
+                func_record,
+                args,
+                {},
+                self_defaults,
+                lambda exc: f"Raises {exc} at boundary {pname}={repr(candidate_val)}",
+                lambda val: f"Returns {repr(val)} at boundary {pname}={repr(candidate_val)}",
+                f"Boundary check at {pname}={repr(candidate_val)} (review expected result)",
+                "boundary",
+            )
 
             slug = validate_identifier(
                 f"test_{func_record['name']}_boundary_{pname}_{str(candidate_val).replace('-', 'neg_')}"
             )
             scenarios.append(
-                {
-                    "title": f"Boundary threshold: {pname} = {repr(candidate_val)}",
-                    "test_function_name": slug,
-                    "category": "boundary",
-                    "input_args": args,
-                    "input_kwargs": {},
-                    "input_display": ", ".join(repr(a) for a in args),
-                    "expected_behavior": exp_behavior,
-                    "expected_value": exp_val,
-                    "expected_exception": exp_exc,
-                    "actual_behavior_note": f"Derived from AST threshold '{binfo.get('source_expression', '')}' at line {binfo.get('line', 1)}.",
-                    "assertion_code": assertion,
-                    "assertion_quality_score": score_assertion_quality(assertion, exp_val, exp_exc, "boundary"),
-                    "priority": "high",
-                    "status": "approved" if outcome["resolved"] else "draft",
-                    "covered_branches": [],
-                    "rationale": f"Smart boundary test for condition '{binfo.get('source_expression', '')}'.",
-                }
+                make_scenario_dict(
+                    f"Boundary threshold: {pname} = {repr(candidate_val)}",
+                    slug,
+                    "boundary",
+                    args,
+                    {},
+                    eval_info,
+                    f"Derived from AST threshold '{binfo.get('source_expression', '')}' at line {binfo.get('line', 1)}.",
+                    "high",
+                    f"Smart boundary test for condition '{binfo.get('source_expression', '')}'.",
+                )
             )
 
     return scenarios
