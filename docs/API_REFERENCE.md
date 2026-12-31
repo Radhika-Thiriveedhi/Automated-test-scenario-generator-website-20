@@ -13,3 +13,4 @@
 - `GET /api/projects/<id>/diagnostics` & `GET /api/analytics/diagnostics`
 - `GET /api/projects/<id>/gap-audit` & `GET /api/analytics/gap-audit`
 - `GET /api/projects/<id>/verify-artifacts`
+- `GET /api/projects/<id>/mutation-readiness` & `GET /api/analytics/mutation-readiness`
