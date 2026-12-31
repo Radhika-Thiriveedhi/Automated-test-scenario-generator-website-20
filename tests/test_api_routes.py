@@ -110,3 +110,16 @@ def test_api_create_custom_scenario(tmp_path: Path) -> None:
     created = client.post(f"/api/functions/{fn_id}/scenarios", json={"title": "Custom API Check", "raw_args": "[2, 3]", "expected_value": "5"})
     assert created.status_code == 201 and created.get_json()["scenario"]["title"] == "Custom API Check"
     assert client.post("/api/functions/99999/scenarios", json={"title": "Missing"}).status_code == 404
+
+
+def test_api_scenarios_category_filter(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    pos = client.get(f"/api/projects/{pid}/scenarios?category=positive").get_json()["scenarios"]
+    assert all(s["category"] == "positive" for s in pos)
+
+
+def test_api_patch_missing_scenario(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    resp = client.patch("/api/scenarios/99999/status", json={"status": "approved"})
+    assert resp.status_code == 404
