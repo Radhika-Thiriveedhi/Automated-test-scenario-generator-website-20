@@ -30,3 +30,10 @@ def test_sanitize_filename_and_within_dir(tmp_path: Path) -> None:
     assert is_within_directory(tmp_path / "sub" / "a.py", tmp_path) is True
     assert is_within_directory(tmp_path.parent / "escape.py", tmp_path) is False
     assert relative_path_to_module("pkg/orders.py") == "pkg.orders"
+
+
+def test_source_validator_checks() -> None:
+    from utils.source_validator import validate_python_source
+
+    assert validate_python_source("def add(a, b):\n    return a + b\n").valid is True
+    assert validate_python_source("def broken(:").valid is False
