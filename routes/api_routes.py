@@ -8,7 +8,9 @@ from database.db import get_db
 from models.function_model import FunctionModel
 from models.project_model import ProjectModel
 from models.coverage_model import CoverageModel
+from execution.execution_summary import build_execution_summary
 from models.test_case_model import TestCaseModel
+from models.test_suite_model import TestSuiteModel
 from services.coverage_service import get_project_coverage_details
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -105,3 +107,12 @@ def api_project_recommendations(project_id: int):
         return jsonify({"error": "Project not found"}), 404
     recs = CoverageModel.list_recommendations(conn, project_id)
     return jsonify({"recommendations": recs, "count": len(recs)})
+
+
+@api_bp.get("/projects/<int:project_id>/executions")
+def api_project_executions(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    runs = TestSuiteModel.list_executions(conn, project_id)
+    return jsonify({"executions": runs, "summary": build_execution_summary(runs)})
