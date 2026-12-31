@@ -13,3 +13,5 @@
 
 ## Verification
 Run `python -m pytest tests/test_regression_priority.py -q`.
+
+Status: Milestone Complete (`@revathimiriyam8-lab`).
