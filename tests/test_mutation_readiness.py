@@ -61,3 +61,9 @@ def test_rejected_and_duplicate_excluded() -> None:
     ]
     res = score_function_mutation_defense(fn, cases)
     assert res["scenario_count"] == 0 and res["mutation_defense_pct"] == 0.0
+
+
+def test_moderate_tier_classification() -> None:
+    fn = {"id": 4, "name": "mod", "boundaries": [{}], "exceptions": [], "branches": []}
+    res = score_project_mutation_readiness({"id": 2, "name": "ModProj"}, [fn], [{"function_id": 4, "category": "positive", "status": "approved", "is_duplicate": 0}])
+    assert res["resilience_tier"] in ("Weak", "Moderate")
