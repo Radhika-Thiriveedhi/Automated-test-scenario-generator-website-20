@@ -10,3 +10,7 @@
 - **Strong:** >= 80%
 - **Moderate:** 55% - 79.9%
 - **Weak:** < 55%
+
+## Endpoints
+- `GET /api/projects/<id>/mutation-readiness`
+- `GET /api/analytics/mutation-readiness`
