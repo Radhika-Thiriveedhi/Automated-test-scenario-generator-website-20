@@ -1,0 +1,27 @@
+"""Integration tests for TestForge Flask HTML feature blueprints."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from app import create_app
+from config import TestingConfig
+
+
+def _web_client(tmp_path: Path):
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "web.db"
+        EXTRACTED_FOLDER = tmp_path / "ext"
+        GENERATED_TESTS_FOLDER = tmp_path / "gen"
+        REPORTS_FOLDER = tmp_path / "rep"
+
+    return create_app(LocalCfg).test_client()
+
+
+def test_projects_and_upload_pages_render(tmp_path: Path) -> None:
+    client = _web_client(tmp_path)
+    assert client.get("/projects").status_code == 200
+    assert client.get("/upload").status_code == 200
+    pid = client.post("/api/projects/sample/student_management").get_json()["id"]
+    assert client.get(f"/projects/{pid}").status_code == 200
+    assert client.get(f"/projects/{pid}/files").status_code == 200
