@@ -15,3 +15,6 @@ Every feature branch merges cleanly into `main` only when static duplication is 
 - `docs/ARCHITECTURE.md`
 - `docs/SECURITY.md`
 - `docs/API_REFERENCE.md`
+
+## Feature Analytics Contributors
+- **Nagaphanisree Meesala (`@23471a4392`)** — `generator/mutation_readiness.py`, `/api/analytics/mutation-readiness*`, and `docs/MUTATION_READINESS.md`.
