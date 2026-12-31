@@ -22,3 +22,9 @@ def api_health():
             "project_count": len(projects),
         }
     )
+
+
+@api_bp.get("/projects")
+def api_list_projects():
+    conn = get_db()
+    return jsonify({"projects": ProjectModel.list_all(conn)})
