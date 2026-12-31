@@ -52,3 +52,22 @@ def test_api_list_projects(tmp_path: Path) -> None:
     resp = client.get("/api/projects")
     assert resp.status_code == 200
     assert len(resp.get_json()["projects"]) == 1
+
+
+def test_api_sample_full_flow(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    res = client.post("/api/projects/sample/calculator")
+    assert res.status_code == 201
+    pid = res.get_json()["id"]
+
+    assert client.get(f"/api/projects/{pid}/functions").status_code == 200
+    sc = client.get(f"/api/projects/{pid}/scenarios")
+    assert sc.status_code == 200 and sc.get_json()["count"] >= 1
+    cov = client.get(f"/api/projects/{pid}/coverage")
+    assert cov.status_code == 200 and "overall_score" in cov.get_json()["coverage"]
+    recs = client.get(f"/api/projects/{pid}/recommendations")
+    assert recs.status_code == 200
+    qual = client.get(f"/api/projects/{pid}/quality-metrics")
+    assert qual.status_code == 200
+    execs = client.get(f"/api/projects/{pid}/executions")
+    assert execs.status_code == 200
