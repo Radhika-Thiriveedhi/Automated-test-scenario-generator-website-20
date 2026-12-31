@@ -42,7 +42,9 @@ def apply_security_headers(response: Response) -> Response:
         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; "
         "img-src 'self' data:; "
-        "connect-src 'self';",
+        "connect-src 'self'; "
+        "base-uri 'self'; "
+        "frame-ancestors 'self';",
     )
     return response
 
@@ -61,3 +63,9 @@ def build_restricted_env(sandbox_project_dir: str | Path) -> dict[str, str]:
     env["PYTHONNOUSERSITE"] = "0"
     env["PYTHONIOENCODING"] = "utf-8"
     return env
+
+
+def mark_no_store(response: Response) -> Response:
+    """Disable client/proxy caching for dynamic API or security-sensitive payloads."""
+    response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
