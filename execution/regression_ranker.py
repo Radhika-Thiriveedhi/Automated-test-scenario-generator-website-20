@@ -67,3 +67,16 @@ def rank_project_regression_queue(
         "regression_grade": grade,
         "queue": ranked,
     }
+
+
+def rollup_portfolio_regression_queue(queues: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize portfolio regression pressure ordered by highest Tier-1 count first."""
+    ordered = sorted(queues, key=lambda q: (-q["tier1_count"], -q["failed_execution_runs"], q["project_name"]))
+    total_tier1 = sum(q["tier1_count"] for q in ordered)
+    headline = f"{len(ordered)} project(s) ranked; {total_tier1} Tier-1 Immediate hotspot(s)" if ordered else "No projects ranked yet."
+    return {
+        "project_count": len(ordered),
+        "total_tier1_hotspots": total_tier1,
+        "headline": headline,
+        "projects": ordered,
+    }
