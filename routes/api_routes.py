@@ -75,3 +75,14 @@ def api_project_functions(project_id: int):
     if not ProjectModel.get_by_id(conn, project_id):
         return jsonify({"error": "Project not found"}), 404
     return jsonify({"functions": FunctionModel.list_by_project(conn, project_id)})
+
+
+@api_bp.get("/projects/<int:project_id>/scenarios")
+def api_project_scenarios(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    category = request.args.get("category", "").strip() or None
+    status = request.args.get("status", "").strip() or None
+    cases = TestCaseModel.list_by_project(conn, project_id, category=category, status=status)
+    return jsonify({"scenarios": cases, "count": len(cases)})
