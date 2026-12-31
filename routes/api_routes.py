@@ -226,3 +226,10 @@ def api_project_diagnostics(project_id: int):
     if not proj:
         return jsonify({"error": "Project not found"}), 404
     return jsonify({"diagnostics": _load_project_diagnostics_tuple(conn, proj)})
+
+
+@api_bp.get("/analytics/diagnostics")
+def api_portfolio_diagnostics():
+    conn = get_db()
+    scorecards = [_load_project_diagnostics_tuple(conn, p) for p in ProjectModel.list_all(conn)]
+    return jsonify({"portfolio": rollup_portfolio_diagnostics(scorecards)})
