@@ -59,3 +59,8 @@ def test_rollup_orders_weakest_first() -> None:
 def test_empty_portfolio_rollup() -> None:
     res = rollup_portfolio_diagnostics([])
     assert res["project_count"] == 0 and res["average_readiness_score"] == 0.0
+
+
+def test_portfolio_headline_present() -> None:
+    res = rollup_portfolio_diagnostics([])
+    assert "No projects" in res["headline"]
