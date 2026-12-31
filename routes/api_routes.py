@@ -7,7 +7,9 @@ from flask import Blueprint, current_app, jsonify, request
 from database.db import get_db
 from models.function_model import FunctionModel
 from models.project_model import ProjectModel
+from models.coverage_model import CoverageModel
 from models.test_case_model import TestCaseModel
+from services.coverage_service import get_project_coverage_details
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -86,3 +88,11 @@ def api_project_scenarios(project_id: int):
     status = request.args.get("status", "").strip() or None
     cases = TestCaseModel.list_by_project(conn, project_id, category=category, status=status)
     return jsonify({"scenarios": cases, "count": len(cases)})
+
+
+@api_bp.get("/projects/<int:project_id>/coverage")
+def api_project_coverage(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    return jsonify({"coverage": get_project_coverage_details(conn, project_id)})
