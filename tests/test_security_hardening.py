@@ -44,3 +44,13 @@ def test_restricted_env_scrubs_secrets(tmp_path: Path, monkeypatch) -> None:
     assert "TOP_SECRET_API_KEY" not in env
     assert env["PYTHONPATH"] == str(tmp_path.resolve())
     assert env["PYTHONDONTWRITEBYTECODE"] == "1"
+
+
+def test_api_unknown_returns_json_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "notfound.db"
+
+    app = create_app(LocalCfg)
+    resp = app.test_client().get("/api/does-not-exist")
+    assert resp.status_code == 404
+    assert resp.get_json()["error"] == "Resource not found"
