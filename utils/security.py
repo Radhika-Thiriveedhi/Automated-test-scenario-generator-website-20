@@ -63,3 +63,9 @@ def build_restricted_env(sandbox_project_dir: str | Path) -> dict[str, str]:
     env["PYTHONNOUSERSITE"] = "0"
     env["PYTHONIOENCODING"] = "utf-8"
     return env
+
+
+def mark_no_store(response: Response) -> Response:
+    """Disable client/proxy caching for dynamic API or security-sensitive payloads."""
+    response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
