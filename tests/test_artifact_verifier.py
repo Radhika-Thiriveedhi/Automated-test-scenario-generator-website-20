@@ -36,3 +36,17 @@ def test_api_verify_project_artifacts(tmp_path: Path) -> None:
     pid = client.post("/api/projects/sample/calculator").get_json()["id"]
     resp = client.get(f"/api/projects/{pid}/verify-artifacts")
     assert resp.status_code == 200 and resp.get_json()["all_suites_valid"] is True
+
+
+def test_missing_suite_and_bad_pdf(tmp_path: Path) -> None:
+    assert verify_suite_file(tmp_path / "nope.py")["exists"] is False
+    bad_pdf = tmp_path / "fake.pdf"
+    bad_pdf.write_bytes(b"NOT_A_PDF")
+    assert verify_report_file(bad_pdf)["valid_signature"] is False
+
+
+def test_verify_artifacts_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "art404.db"
+
+    assert create_app(LocalCfg).test_client().get("/api/projects/99999/verify-artifacts").status_code == 404
