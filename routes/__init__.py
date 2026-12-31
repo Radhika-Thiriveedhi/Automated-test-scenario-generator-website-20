@@ -5,6 +5,7 @@ from __future__ import annotations
 from flask import Flask
 
 from routes.analysis_routes import analysis_bp
+from routes.api_routes import api_bp
 from routes.coverage_routes import coverage_bp
 from routes.dashboard_routes import dashboard_bp
 from routes.execution_routes import execution_bp
@@ -37,5 +38,6 @@ def register_blueprints(app: Flask) -> None:
         recommendation_bp,
         history_bp,
         report_bp,
+        api_bp,
     ):
         app.register_blueprint(bp)
