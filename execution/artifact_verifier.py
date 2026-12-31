@@ -14,7 +14,10 @@ def verify_pytest_script_source(source: str) -> dict[str, Any]:
     except SyntaxError as exc:
         return {"syntax_valid": False, "test_function_count": 0, "assert_count": 0, "error": str(exc)}
 
-    test_fns = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
+    test_fns = [
+        n for n in ast.walk(tree)
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test_")
+    ]
     asserts = sum(1 for n in ast.walk(tree) if isinstance(n, ast.Assert))
     raises_calls = sum(
         1 for n in ast.walk(tree)
