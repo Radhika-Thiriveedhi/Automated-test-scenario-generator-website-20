@@ -24,3 +24,25 @@ def test_project_regression_queue_ordering() -> None:
     fns = [{"id": 1, "name": "__init__"}, {"id": 2, "name": "low", "cyclomatic_complexity": 1}, {"id": 3, "name": "high", "cyclomatic_complexity": 8}]
     res = rank_project_regression_queue({"id": 1, "name": "OrderPkg"}, fns, [])
     assert res["function_count"] == 2 and res["queue"][0]["qualified_name"] == "high"
+
+
+def test_regression_api_endpoints(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "reg.db"
+        EXTRACTED_FOLDER = tmp_path / "ext"
+        GENERATED_TESTS_FOLDER = tmp_path / "gen"
+        REPORTS_FOLDER = tmp_path / "rep"
+
+    client = create_app(LocalCfg).test_client()
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    r1 = client.get(f"/api/projects/{pid}/regression-priority")
+    assert r1.status_code == 200 and r1.get_json()["regression_priority"]["function_count"] >= 1
+    r2 = client.get("/api/analytics/regression-priority")
+    assert r2.status_code == 200 and r2.get_json()["portfolio"]["project_count"] == 1
+
+
+def test_regression_api_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "reg404.db"
+
+    assert create_app(LocalCfg).test_client().get("/api/projects/99999/regression-priority").status_code == 404
