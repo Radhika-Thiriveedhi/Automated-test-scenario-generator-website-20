@@ -47,3 +47,10 @@ def test_diagnostics_api_endpoints(tmp_path: Path) -> None:
     assert one.status_code == 200 and "grade" in one.get_json()["diagnostics"]
     port = client.get("/api/analytics/diagnostics")
     assert port.status_code == 200 and port.get_json()["portfolio"]["project_count"] == 1
+
+
+def test_rollup_orders_weakest_first() -> None:
+    low = evaluate_project_diagnostics({"id": 2, "name": "Beta"}, [], [], {"overall_score": 10.0})
+    high = evaluate_project_diagnostics({"id": 1, "name": "Alpha"}, [], [{"status": "approved", "is_duplicate": 0, "assertion_quality_score": 95}], {"overall_score": 95.0})
+    res = rollup_portfolio_diagnostics([high, low])
+    assert res["projects"][0]["project_name"] == "Beta"
