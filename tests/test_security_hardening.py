@@ -54,3 +54,11 @@ def test_api_unknown_returns_json_404(tmp_path: Path) -> None:
     resp = app.test_client().get("/api/does-not-exist")
     assert resp.status_code == 404
     assert resp.get_json()["error"] == "Resource not found"
+
+
+def test_api_cache_control_no_store(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "cache.db"
+
+    resp = create_app(LocalCfg).test_client().get("/api/health")
+    assert "no-store" in (resp.headers.get("Cache-Control") or "")
