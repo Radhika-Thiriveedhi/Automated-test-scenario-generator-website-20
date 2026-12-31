@@ -26,3 +26,11 @@ def test_high_complexity_function_generates_multi_category_suite(tmp_path: Path)
     scenarios = TestScenarioGenerator().generate_for_function(record)
     categories = {s["category"] for s in scenarios}
     assert {"positive", "boundary", "exception"}.issubset(categories)
+
+
+def test_assertion_quality_bounds() -> None:
+    from generator.assertion_generator import score_assertion_quality
+
+    s1 = score_assertion_quality("assert add(1, 2) == 3", "3", "", "positive")
+    s2 = score_assertion_quality("assert res is not None", "", "", "edge")
+    assert 0 <= s2 <= s1 <= 100
