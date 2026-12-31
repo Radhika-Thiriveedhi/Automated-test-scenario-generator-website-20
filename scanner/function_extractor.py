@@ -5,17 +5,9 @@ from __future__ import annotations
 import ast
 from typing import Any
 
+from scanner._ast_utils import safe_unparse as _safe_unparse
 from scanner.parameter_extractor import extract_parameters
 from scanner.source_reader import slice_source_lines
-
-
-def _safe_unparse(node: ast.AST | None) -> str:
-    if node is None:
-        return ""
-    try:
-        return ast.unparse(node)
-    except Exception:
-        return ""
 
 
 def _build_function_record(
