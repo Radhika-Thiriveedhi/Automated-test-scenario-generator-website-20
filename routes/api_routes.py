@@ -96,3 +96,12 @@ def api_project_coverage(project_id: int):
     if not ProjectModel.get_by_id(conn, project_id):
         return jsonify({"error": "Project not found"}), 404
     return jsonify({"coverage": get_project_coverage_details(conn, project_id)})
+
+
+@api_bp.get("/projects/<int:project_id>/recommendations")
+def api_project_recommendations(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    recs = CoverageModel.list_recommendations(conn, project_id)
+    return jsonify({"recommendations": recs, "count": len(recs)})
