@@ -5,7 +5,9 @@ from __future__ import annotations
 from flask import Blueprint, current_app, jsonify, request
 
 from database.db import get_db
+from models.function_model import FunctionModel
 from models.project_model import ProjectModel
+from models.test_case_model import TestCaseModel
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -44,3 +46,24 @@ def api_create_project():
         source_type=str(payload.get("source_type", "api"))[:40],
     )
     return jsonify({"id": pid, "project": ProjectModel.get_by_id(conn, pid)}), 201
+
+
+@api_bp.get("/projects/<int:project_id>")
+def api_project_detail(project_id: int):
+    conn = get_db()
+    proj = ProjectModel.get_by_id(conn, project_id)
+    if not proj:
+        return jsonify({"error": "Project not found"}), 404
+    functions = FunctionModel.list_by_project(conn, project_id)
+    cases = TestCaseModel.list_by_project(conn, project_id)
+    return jsonify({"project": proj, "function_count": len(functions), "test_case_count": len(cases)})
+
+
+@api_bp.delete("/projects/<int:project_id>")
+def api_delete_project(project_id: int):
+    conn = get_db()
+    proj = ProjectModel.get_by_id(conn, project_id)
+    if not proj:
+        return jsonify({"error": "Project not found"}), 404
+    ProjectModel.delete(conn, project_id)
+    return jsonify({"deleted": True, "id": project_id})
