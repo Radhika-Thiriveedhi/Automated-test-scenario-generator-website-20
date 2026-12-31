@@ -21,7 +21,7 @@ from utils.helpers import (
     risk_badge_class,
     status_badge_class,
 )
-from utils.security import apply_security_headers, generate_csrf_token, validate_csrf_token
+from utils.security import apply_security_headers, generate_csrf_token, mark_no_store, validate_csrf_token
 
 
 def create_app(config_class: Type[Config] | Config = Config) -> Flask:
@@ -70,7 +70,10 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
 
     @app.after_request
     def add_headers(response):
-        return apply_security_headers(response)
+        response = apply_security_headers(response)
+        if request.path.startswith("/api/"):
+            mark_no_store(response)
+        return response
 
     @app.context_processor
     def inject_globals():
