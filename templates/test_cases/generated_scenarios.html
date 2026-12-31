@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Scenario Studio &amp; Custom Builder — TestForge{% endblock %}
+{% block topbar_title %}Scenario Studio{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Test Scenario Studio &amp; Custom Input Builder</h1>
+    <p class="tf-page-subtitle">Synthesize scenario matrices from AST branches or author custom input/expected pairs with instant Pytest preview.</p>
+  </div>
+  <form method="get">
+    <select name="project_id" data-auto-submit class="form-select form-select-sm" style="min-width: 220px;">
+      {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Custom Test Input Builder</span>
+        <span class="tf-badge tf-badge-plum">Manual Authoring</span>
+      </div>
+      <div class="tf-card-body">
+        <form method="post" action="{{ url_for('generation.create_custom_scenario') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Target Function</label>
+            <select name="function_id" id="tfCustomFn" class="form-select form-select-sm" required>
+              {% for fn in functions %}
+                <option value="{{ fn.id }}" data-fn-name="{{ fn.name }}">{{ fn.qualified_name }} ({{ fn.relative_path }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold">Scenario Title</label>
+              <input type="text" name="title" class="form-control form-control-sm" required placeholder="e.g., Exact retirement threshold check">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Category</label>
+              <select name="category" class="form-select form-select-sm">
+                <option value="custom">Custom</option>
+                <option value="positive">Positive</option>
+                <option value="boundary">Boundary</option>
+                <option value="negative">Negative</option>
+                <option value="exception">Exception</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Positional Args (Python list)</label>
+              <input type="text" name="input_args" id="tfCustomArgs" class="form-control form-control-sm tf-mono" value="[25]">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Keyword Args (Python dict)</label>
+              <input type="text" name="input_kwargs" id="tfCustomKwargs" class="form-control form-control-sm tf-mono" value="{}">
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Expected Return Value</label>
+              <input type="text" name="expected_value" id="tfCustomExpected" class="form-control form-control-sm tf-mono" placeholder='"Eligible" or 42'>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Or Expected Exception</label>
+              <input type="text" name="expected_exception" id="tfCustomException" class="form-control form-control-sm tf-mono" placeholder="ValueError / ZeroDivisionError">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Live Pytest Preview</label>
+            <pre id="tfCustomPytestPreview" class="tf-code-block" style="font-size: 0.78rem;"></pre>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Custom Scenario</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="tf-card mb-3">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Regenerate &amp; Export Suite</span>
+      </div>
+      <div class="tf-card-body">
+        {% if selected_project_id %}
+          <form method="post" action="{{ url_for('generation.generate_scenarios', project_id=selected_project_id) }}" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" name="regenerate_all" value="1" class="btn btn-outline-primary btn-sm">Re-run AST Scenario Generator</button>
+            <button type="submit" name="only_approved" value="1" class="btn btn-success btn-sm">Build Approved-Only Pytest File</button>
+            <button type="submit" name="only_approved" value="0" class="btn btn-outline-secondary btn-sm">Build Full Pytest File</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tf-card">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Recent Scenarios ({{ test_cases|length }})</span>
+        <a href="{{ url_for('test_cases.list_test_cases', project_id=selected_project_id) }}" class="small">Open Review Queue &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="tf-table">
+          <thead><tr><th>Function</th><th>Inputs</th><th>Expected</th><th>Type</th></tr></thead>
+          <tbody>
+            {% for tc in test_cases[:10] %}
+              <tr>
+                <td class="tf-mono small"><a href="{{ url_for('test_cases.test_case_details', test_case_id=tc.id) }}">{{ tc.qualified_name }}</a></td>
+                <td class="tf-mono small">{{ tc.input_display }}</td>
+                <td class="small">{{ tc.expected_behavior[:40] }}</td>
+                <td><span class="tf-badge {{ tc.category|category_badge }}">{{ tc.category }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/test_generation.js') }}"></script>{% endblock %}

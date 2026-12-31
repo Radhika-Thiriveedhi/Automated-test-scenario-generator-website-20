@@ -1,0 +1,50 @@
+/* Dashboard KPI Strip & Chart Grid */
+
+.tf-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.35rem;
+}
+
+.tf-kpi-card {
+  background-color: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--tf-shadow-sm);
+  border-top: 3px solid var(--tf-border-strong);
+}
+
+.tf-kpi-card.accent-rust { border-top-color: var(--tf-rust); }
+.tf-kpi-card.accent-sage { border-top-color: var(--tf-sage); }
+.tf-kpi-card.accent-amber { border-top-color: var(--tf-amber); }
+.tf-kpi-card.accent-crimson { border-top-color: var(--tf-crimson); }
+.tf-kpi-card.accent-olive { border-top-color: var(--tf-olive); }
+
+.tf-kpi-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tf-ink-muted);
+}
+
+.tf-kpi-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--tf-ink);
+  margin: 0.25rem 0 0.15rem;
+  line-height: 1.15;
+}
+
+.tf-kpi-meta {
+  font-size: 0.78rem;
+  color: var(--tf-ink-secondary);
+}
+
+.tf-chart-wrap {
+  position: relative;
+  height: 265px;
+  width: 100%;
+}

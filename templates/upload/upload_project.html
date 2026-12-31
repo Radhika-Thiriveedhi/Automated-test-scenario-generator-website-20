@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Upload Source — TestForge{% endblock %}
+{% block topbar_title %}Upload Python Source{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Upload Python File, ZIP Project, or Paste Snippet</h1>
+    <p class="tf-page-subtitle">Archives are verified against path traversal and size caps; code is analyzed strictly via static AST.</p>
+  </div>
+</div>
+
+<div class="tf-card" style="max-width: 780px;">
+  <div class="tf-card-body">
+    <form method="post" action="{{ url_for('upload.upload_project') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Target Project</label>
+          <select name="project_id" class="form-select">
+            <option value="">+ Create new project from this upload</option>
+            {% for p in projects %}
+              <option value="{{ p.id }}" {% if selected_project and selected_project.id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">New Project Name (if creating)</label>
+          <input type="text" name="project_name" class="form-control" placeholder="e.g., Invoice Validator">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">Version</label>
+          <input type="text" name="version_label" class="form-control" value="v1.0">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold d-block">Ingestion Mode</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="upload_mode" id="modeFile" value="file" checked>
+          <label class="form-check-label" for="modeFile">Upload .py or .zip File</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="upload_mode" id="modeSnippet" value="snippet">
+          <label class="form-check-label" for="modeSnippet">Paste Python Source Code</label>
+        </div>
+      </div>
+
+      <div id="tfFileUploadPanel" class="mb-3">
+        <div class="tf-dropzone" id="tfDropzone">
+          <div class="fw-semibold mb-1">Drop a <code>.py</code> module or <code>.zip</code> project archive here</div>
+          <div class="small text-muted mb-2">Max 16 MB upload · Safe ZIP validation enabled</div>
+          <div id="tfFileSelectedName" class="tf-badge tf-badge-taupe">Click to browse files</div>
+          <input type="file" name="source_file" id="tfFileInput" accept=".py,.zip" class="d-none">
+        </div>
+      </div>
+
+      <div id="tfSnippetUploadPanel" class="mb-3 d-none">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Module Filename</label>
+          <input type="text" name="snippet_filename" class="form-control form-control-sm tf-mono" value="validator.py">
+        </div>
+        <label class="form-label small fw-semibold">Python Code</label>
+        <textarea name="source_code" rows="9" class="form-control tf-mono" placeholder="def check_age(age):&#10;    if age < 0:&#10;        return 'Invalid age'"></textarea>
+      </div>
+
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="auto_analyze" value="1" id="autoAnalyze" checked>
+        <label class="form-check-label small" for="autoAnalyze">Run AST scan, complexity metrics, and scenario generation immediately after upload</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Upload &amp; Process Source</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

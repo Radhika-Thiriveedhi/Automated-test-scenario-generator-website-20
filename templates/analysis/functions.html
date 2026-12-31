@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Functions &amp; Methods — TestForge{% endblock %}
+{% block topbar_title %}Functions &amp; Methods{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Extracted Functions &amp; Methods</h1>
+    <p class="tf-page-subtitle">Click any function to inspect its AST source slice, parameter domains, branches, and generated test scenarios.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <input type="search" id="tfAnalysisSearch" class="form-control form-control-sm" placeholder="Filter functions..." style="width: 200px;">
+    <form method="get">
+      <select name="project_id" data-auto-submit class="form-select form-select-sm">
+        <option value="">All Projects</option>
+        {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Project</th>
+          <th>Module</th>
+          <th>Lines</th>
+          <th>CC</th>
+          <th>Branches</th>
+          <th>Scenarios</th>
+          <th>Approved</th>
+          <th class="text-end">Inspect</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fn in functions %}
+          <tr data-filter-row>
+            <td class="tf-mono fw-semibold">
+              <a href="{{ url_for('functions.function_details', function_id=fn.id) }}">{{ fn.qualified_name }}</a>
+              {% if fn.is_async %}<span class="tf-badge tf-badge-olive ms-1">async</span>{% endif %}
+            </td>
+            <td class="small">{{ fn.project_name }}</td>
+            <td class="small text-muted tf-mono">{{ fn.relative_path }}</td>
+            <td class="small">L{{ fn.line_start }}–{{ fn.line_end }}</td>
+            <td><span class="tf-badge {{ fn.risk_level|risk_badge }}">{{ fn.cyclomatic_complexity }} ({{ fn.complexity_rank }})</span></td>
+            <td>{{ fn.branch_count }}</td>
+            <td>{{ fn.test_count }}</td>
+            <td>{{ fn.approved_count }}</td>
+            <td class="text-end"><a href="{{ url_for('functions.function_details', function_id=fn.id) }}" class="btn btn-sm btn-outline-primary">Details</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9" class="text-center text-muted py-4">No functions extracted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>{% endblock %}

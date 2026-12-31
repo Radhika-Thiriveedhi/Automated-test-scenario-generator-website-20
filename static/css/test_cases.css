@@ -1,0 +1,31 @@
+/* Test Cases, Quality Meter & Scenario Review Cards */
+
+.tf-quality-bar {
+  height: 7px;
+  width: 72px;
+  border-radius: 999px;
+  background-color: var(--tf-surface-inset);
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.tf-quality-fill {
+  height: 100%;
+  background-color: var(--tf-sage);
+}
+
+.tf-quality-fill.medium { background-color: var(--tf-amber); }
+.tf-quality-fill.low { background-color: var(--tf-crimson); }
+
+.tf-assertion-preview {
+  background: var(--tf-code-bg);
+  color: #e9dfd1;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.76rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 5px;
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

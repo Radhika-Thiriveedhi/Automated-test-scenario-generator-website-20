@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Conditions &amp; Branches — TestForge{% endblock %}
+{% block topbar_title %}Conditions &amp; Branch Map{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">AST Conditions &amp; Decision Predicates</h1>
+    <p class="tf-page-subtitle">All <code>if</code>, <code>elif</code>, ternary, and assertion predicates extracted across source files.</p>
+  </div>
+  <form method="get">
+    <select name="project_id" data-auto-submit class="form-select form-select-sm">
+      <option value="">All Projects</option>
+      {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="tf-card">
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Function</th>
+          <th>Project</th>
+          <th>Kind</th>
+          <th>Line</th>
+          <th>Predicate Expression</th>
+          <th>Variables</th>
+          <th>Else Arm</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in conditions %}
+          <tr>
+            <td><a href="{{ url_for('functions.function_details', function_id=c.function_id) }}" class="tf-mono fw-semibold">{{ c.qualified_name }}</a></td>
+            <td class="small">{{ c.project_name }}</td>
+            <td><span class="tf-badge tf-badge-rust">{{ c.kind }}</span></td>
+            <td class="small tf-mono">L{{ c.line }}</td>
+            <td class="tf-mono small">{{ c.expression }}</td>
+            <td class="small tf-mono">{{ c.variables|join(', ') }}</td>
+            <td>{% if c.has_else %}<span class="tf-badge tf-badge-sage">Yes</span>{% else %}<span class="tf-badge tf-badge-taupe">No</span>{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No conditional predicates detected.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

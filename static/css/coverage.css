@@ -1,0 +1,17 @@
+/* Coverage Progress Bars & Gap Indicators */
+
+.tf-cov-track {
+  height: 10px;
+  border-radius: 999px;
+  background-color: var(--tf-surface-inset);
+  overflow: hidden;
+}
+
+.tf-cov-fill {
+  height: 100%;
+  background-color: var(--tf-sage);
+  transition: width 0.25s ease;
+}
+
+.tf-cov-fill.warn { background-color: var(--tf-amber); }
+.tf-cov-fill.crit { background-color: var(--tf-rust); }

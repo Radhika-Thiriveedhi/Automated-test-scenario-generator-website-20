@@ -1,0 +1,33 @@
+/* Clean Dense Engineering Data Tables */
+
+.tf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tf-table thead th {
+  background-color: var(--tf-surface-muted);
+  color: var(--tf-ink-secondary);
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--tf-border-strong);
+  white-space: nowrap;
+}
+
+.tf-table tbody td {
+  padding: 0.68rem 0.85rem;
+  border-bottom: 1px solid var(--tf-border);
+  vertical-align: middle;
+}
+
+.tf-table tbody tr:hover {
+  background-color: #faf7f1;
+}
+
+.tf-table tbody tr:last-child td {
+  border-bottom: none;
+}

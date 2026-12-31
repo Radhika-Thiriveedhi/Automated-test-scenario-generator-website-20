@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Report Preview — {{ project.name }} — TestForge{% endblock %}
+{% block topbar_title %}Printable Report Preview{% endblock %}
+
+{% block content %}
+<div class="tf-page-head no-print">
+  <div>
+    <h1 class="tf-page-title">Report Preview · {{ project.name }}</h1>
+    <p class="tf-page-subtitle">Print directly or export as a formatted ReportLab PDF document.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print Sheet</button>
+    <form method="post" action="{{ url_for('reports.generate_report', project_id=project.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-primary">Download ReportLab PDF</button>
+    </form>
+  </div>
+</div>
+
+<div class="tf-report-sheet">
+  <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+    <div>
+      <h2 class="tf-serif mb-1">TestForge Static Analysis &amp; Test Coverage Report</h2>
+      <div class="text-muted small">Project: <strong>{{ project.name }}</strong> ({{ project.version_label }})</div>
+    </div>
+    <span class="tf-badge tf-badge-sage">Overall Coverage: {{ coverage.overall_score }}%</span>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><strong>Functions:</strong> {{ functions|length }}</div>
+    <div class="col-md-3"><strong>Scenarios:</strong> {{ test_cases|length }}</div>
+    <div class="col-md-3"><strong>Fn Coverage:</strong> {{ coverage.function_coverage_pct }}%</div>
+    <div class="col-md-3"><strong>Branch Coverage:</strong> {{ coverage.branch_coverage_pct }}%</div>
+  </div>
+
+  <h5 class="mb-2">Function Complexity Summary</h5>
+  <table class="tf-table mb-4">
+    <thead><tr><th>Function</th><th>Module</th><th>CC</th><th>Rank</th><th>Branches</th><th>Tests</th></tr></thead>
+    <tbody>
+      {% for fn in functions %}
+        <tr>
+          <td class="tf-mono small">{{ fn.qualified_name }}</td>
+          <td class="small">{{ fn.relative_path }}</td>
+          <td>{{ fn.cyclomatic_complexity }}</td>
+          <td>{{ fn.complexity_rank }}</td>
+          <td>{{ fn.branch_count }}</td>
+          <td>{{ fn.test_count }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h5 class="mb-2">Scenario Matrix</h5>
+  <table class="tf-table">
+    <thead><tr><th>Title</th><th>Category</th><th>Inputs</th><th>Expected</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for tc in test_cases %}
+        <tr>
+          <td class="small">{{ tc.title }}</td>
+          <td>{{ tc.category }}</td>
+          <td class="tf-mono small">{{ tc.input_display }}</td>
+          <td class="small">{{ tc.expected_behavior }}</td>
+          <td>{{ tc.status }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

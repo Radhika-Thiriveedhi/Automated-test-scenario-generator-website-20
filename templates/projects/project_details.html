@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — TestForge{% endblock %}
+{% block topbar_title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">{{ project.name }} <span class="tf-badge {{ project.status|status_badge }} ms-2 align-middle">{{ project.status }}</span></h1>
+    <p class="tf-page-subtitle">{{ project.description or "Static AST analysis & automated Pytest suite workspace" }} · Version <span class="tf-mono">{{ project.version_label }}</span></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('upload.upload_project', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">Upload New Version</a>
+    <form method="post" action="{{ url_for('scan.run_scan', project_id=project.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-outline-primary">Re-scan AST</button>
+    </form>
+    <form method="post" action="{{ url_for('execution.run_project_tests', project_id=project.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-success">Run Approved Pytest Suite</button>
+    </form>
+    <form method="post" action="{{ url_for('reports.generate_report', project_id=project.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-primary">Export PDF Report</button>
+    </form>
+  </div>
+</div>
+
+<div class="tf-kpi-grid">
+  <div class="tf-kpi-card accent-rust">
+    <div class="tf-kpi-label">Source Files</div>
+    <div class="tf-kpi-value">{{ files|length }}</div>
+    <div class="tf-kpi-meta"><a href="{{ url_for('projects.project_files', project_id=project.id) }}">View structure &rarr;</a></div>
+  </div>
+  <div class="tf-kpi-card accent-sage">
+    <div class="tf-kpi-label">Functions / Classes</div>
+    <div class="tf-kpi-value">{{ functions|length }} / {{ classes|length }}</div>
+    <div class="tf-kpi-meta"><a href="{{ url_for('functions.list_functions', project_id=project.id) }}">Inspect AST &rarr;</a></div>
+  </div>
+  <div class="tf-kpi-card accent-amber">
+    <div class="tf-kpi-label">Test Scenarios</div>
+    <div class="tf-kpi-value">{{ test_cases|length }}</div>
+    <div class="tf-kpi-meta"><a href="{{ url_for('test_cases.list_test_cases', project_id=project.id) }}">Review &amp; approve &rarr;</a></div>
+  </div>
+  <div class="tf-kpi-card accent-olive">
+    <div class="tf-kpi-label">Overall Coverage</div>
+    <div class="tf-kpi-value">{{ coverage.overall_score }}%</div>
+    <div class="tf-kpi-meta">Fn {{ coverage.function_coverage_pct }}% · Br {{ coverage.branch_coverage_pct }}%</div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="tf-card mb-3">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Extracted Functions &amp; Methods</span>
+        <a href="{{ url_for('analysis.analysis_overview', project_id=project.id) }}" class="small">Full Analysis &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="tf-table">
+          <thead>
+            <tr>
+              <th>Qualified Name</th>
+              <th>File</th>
+              <th>CC</th>
+              <th>Branches</th>
+              <th>Scenarios</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fn in functions %}
+              <tr>
+                <td><a href="{{ url_for('functions.function_details', function_id=fn.id) }}" class="tf-mono fw-semibold">{{ fn.qualified_name }}</a></td>
+                <td class="small text-muted">{{ fn.relative_path }}</td>
+                <td><span class="tf-badge {{ fn.risk_level|risk_badge }}">{{ fn.cyclomatic_complexity }} ({{ fn.complexity_rank }})</span></td>
+                <td>{{ fn.branch_count }}</td>
+                <td>{{ fn.test_count }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No functions found yet. Upload source code and run scan.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="tf-card mb-3">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Latest Pytest Suite Preview</span>
+        {% if suites %}
+          <a href="{{ url_for('test_cases.download_suite', suite_id=suites[0].id) }}" class="btn btn-sm btn-outline-primary">Download .py</a>
+        {% endif %}
+      </div>
+      <div class="tf-card-body">
+        {% if suites %}
+          <pre class="tf-code-block" style="max-height: 280px;">{{ suites[0].code_preview }}</pre>
+        {% else %}
+          <p class="text-muted small mb-0">No Pytest suite synthesized yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tf-card">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Danger Zone</span>
+      </div>
+      <div class="tf-card-body d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Remove project and extracted artifacts permanently.</span>
+        <form method="post" action="{{ url_for('projects.delete_project_route', project_id=project.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this project permanently?')">Delete Project</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+/* Isolated Execution Terminal & Pass/Fail Tiles */
+
+.tf-terminal-box {
+  background-color: #161513;
+  color: #ebe4d8;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  padding: 1rem 1.15rem;
+  border-radius: var(--tf-radius-sm);
+  border: 1px solid #35302a;
+  max-height: 400px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.tf-exec-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Review Test Cases — TestForge{% endblock %}
+{% block topbar_title %}Test Cases &amp; Quality Review{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Generated &amp; Custom Test Scenarios</h1>
+    <p class="tf-page-subtitle">Review inputs, edit expected results, remove duplicates, and approve cases before isolated Pytest execution.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if selected_project_id %}
+      <form method="post" action="{{ url_for('test_cases.bulk_approve') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+        <button type="submit" class="btn btn-sm btn-success">Approve All Drafts</button>
+      </form>
+      <form method="post" action="{{ url_for('test_cases.deduplicate') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Remove Duplicates ({{ quality.duplicate_count }})</button>
+      </form>
+      <form method="post" action="{{ url_for('execution.run_project_tests', project_id=selected_project_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-primary">Run Approved Suite</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tf-kpi-grid mb-3">
+  <div class="tf-kpi-card accent-rust"><div class="tf-kpi-label">Total Scenarios</div><div class="tf-kpi-value">{{ test_cases|length }}</div></div>
+  <div class="tf-kpi-card accent-sage"><div class="tf-kpi-label">Approved Ready</div><div class="tf-kpi-value">{{ quality.approved_count }}</div></div>
+  <div class="tf-kpi-card accent-amber"><div class="tf-kpi-label">Assertion Quality Avg</div><div class="tf-kpi-value">{{ quality.avg_quality }}/100</div><div class="tf-kpi-meta">{{ quality.weak_count }} weak assertion(s)</div></div>
+  <div class="tf-kpi-card accent-olive"><div class="tf-kpi-label">Duplicate Candidates</div><div class="tf-kpi-value">{{ quality.duplicate_count }}</div></div>
+</div>
+
+<div class="tf-card mb-3">
+  <div class="tf-card-body py-2">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-3">
+        <select name="project_id" data-auto-submit class="form-select form-select-sm">
+          <option value="">All Projects</option>
+          {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="category" data-auto-submit class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for cat in categories %}<option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat|capitalize }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="status" data-auto-submit class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for st in statuses %}<option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st|capitalize }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="search" id="tfTestCaseSearch" class="form-control form-control-sm" placeholder="Search scenarios or inputs...">
+      </div>
+      <div class="col-md-2 text-end">
+        <a href="{{ url_for('generation.generate_scenarios', project_id=selected_project_id) }}" class="btn btn-sm btn-outline-primary w-100">+ Custom Input Builder</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Function</th>
+          <th>Scenario</th>
+          <th>Category</th>
+          <th>Inputs</th>
+          <th>Expected Behavior</th>
+          <th>Quality</th>
+          <th>Status</th>
+          <th class="text-end">Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tc in test_cases %}
+          <tr data-tc-row>
+            <td>
+              <a href="{{ url_for('functions.function_details', function_id=tc.function_id) }}" class="tf-mono fw-semibold small">{{ tc.qualified_name }}</a>
+              <div class="small text-muted">{{ tc.project_name }}</div>
+            </td>
+            <td>
+              <a href="{{ url_for('test_cases.test_case_details', test_case_id=tc.id) }}" class="fw-semibold small">{{ tc.title }}</a>
+              {% if tc.is_duplicate %}<span class="tf-badge tf-badge-crimson ms-1">Duplicate</span>{% endif %}
+            </td>
+            <td><span class="tf-badge {{ tc.category|category_badge }}">{{ tc.category }}</span></td>
+            <td class="tf-mono small">{{ tc.input_display }}</td>
+            <td class="small">{{ tc.expected_behavior }}</td>
+            <td>
+              <div class="tf-quality-bar"><div class="tf-quality-fill {% if tc.assertion_quality_score < 60 %}low{% elif tc.assertion_quality_score < 80 %}medium{% endif %}" style="width: {{ tc.assertion_quality_score }}%;"></div></div>
+              <span class="small ms-1">{{ tc.assertion_quality_score }}</span>
+            </td>
+            <td><span id="tf-status-badge-{{ tc.id }}" class="tf-badge {{ tc.status|status_badge }}">{{ tc.status|upper }}</span></td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-tc-id="{{ tc.id }}" data-tc-status-btn="approved" title="Approve">Approve</button>
+              <a href="{{ url_for('test_cases.edit_test_case', test_case_id=tc.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No test scenarios match current filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/test_cases.js') }}"></script>{% endblock %}

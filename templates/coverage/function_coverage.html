@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Function Coverage — TestForge{% endblock %}
+{% block topbar_title %}Function Coverage{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Function-Level Coverage Matrix</h1>
+    <p class="tf-page-subtitle">Inspect which functions have approved scenarios vs draft-only or zero coverage.</p>
+  </div>
+  <div class="d-flex gap-3 align-items-center">
+    <label class="form-check-label small"><input type="checkbox" id="tfOnlyUntested" class="form-check-input me-1"> Show Untested Only</label>
+    <form method="get">
+      <select name="project_id" data-auto-submit class="form-select form-select-sm">
+        {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead><tr><th>Function</th><th>Module</th><th>Complexity</th><th>Total Tests</th><th>Approved</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for fn in per_function %}
+          <tr data-cov-covered="{{ 1 if fn.covered else 0 }}">
+            <td class="tf-mono fw-semibold"><a href="{{ url_for('functions.function_details', function_id=fn.function_id) }}">{{ fn.qualified_name }}</a></td>
+            <td class="small text-muted tf-mono">{{ fn.relative_path }}</td>
+            <td>{{ fn.complexity }}</td>
+            <td>{{ fn.total_tests }}</td>
+            <td>{{ fn.approved_tests }}</td>
+            <td><span class="tf-badge {% if fn.status_label == 'Covered' %}tf-badge-sage{% elif fn.status_label == 'Draft Only' %}tf-badge-amber{% else %}tf-badge-crimson{% endif %}">{{ fn.status_label }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/coverage.js') }}"></script>{% endblock %}

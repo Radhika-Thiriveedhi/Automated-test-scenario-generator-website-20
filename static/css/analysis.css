@@ -1,0 +1,28 @@
+/* AST Analysis, Branch Tree & Complexity Badges */
+
+.tf-ast-pill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 5px;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.78rem;
+  background-color: var(--tf-surface-inset);
+  color: var(--tf-ink);
+  border: 1px solid var(--tf-border);
+}
+
+.tf-branch-item {
+  border-left: 3px solid var(--tf-rust);
+  background: var(--tf-surface-muted);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 var(--tf-radius-sm) var(--tf-radius-sm) 0;
+  margin-bottom: 0.55rem;
+}
+
+.tf-branch-item.branch-else {
+  border-left-color: var(--tf-amber);
+}
+
+.tf-branch-item.branch-except {
+  border-left-color: var(--tf-crimson);
+}

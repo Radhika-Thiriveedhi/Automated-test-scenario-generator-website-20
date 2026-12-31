@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Files — {{ project.name }} — TestForge{% endblock %}
+{% block topbar_title %}Project Files · {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Scanned Python Source Tree</h1>
+    <p class="tf-page-subtitle">{{ project.name }} · {{ files|length }} file(s) discovered</p>
+  </div>
+  <a href="{{ url_for('projects.project_details', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">&larr; Back to Project</a>
+</div>
+
+<div class="tf-card">
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Relative Path</th>
+          <th>Role</th>
+          <th>Lines</th>
+          <th>Size</th>
+          <th>Classes</th>
+          <th>Functions</th>
+          <th>Imports</th>
+          <th>Syntax</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in files %}
+          <tr>
+            <td class="tf-mono fw-semibold">{{ f.relative_path }}</td>
+            <td>
+              {% if f.is_test_file %}
+                <span class="tf-badge tf-badge-olive">Existing Test</span>
+              {% else %}
+                <span class="tf-badge tf-badge-taupe">Source</span>
+              {% endif %}
+            </td>
+            <td>{{ f.line_count }}</td>
+            <td>{{ f.size_bytes|format_bytes }}</td>
+            <td>{{ f.class_count }}</td>
+            <td>{{ f.function_count }}</td>
+            <td class="small tf-mono">{{ f.imports[:4]|join(', ') }}{% if f.imports|length > 4 %} (+{{ f.imports|length - 4 }}){% endif %}</td>
+            <td>
+              {% if f.syntax_valid %}
+                <span class="tf-badge tf-badge-sage">Valid AST</span>
+              {% else %}
+                <span class="tf-badge tf-badge-crimson" title="{{ f.syntax_error }}">Syntax Error</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No Python files scanned yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

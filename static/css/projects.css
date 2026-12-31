@@ -1,0 +1,38 @@
+/* Project Cards & Upload Dropzone Styles */
+
+.tf-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+
+.tf-project-card {
+  background: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tf-project-card:hover {
+  border-color: var(--tf-rust-border);
+  box-shadow: var(--tf-shadow);
+}
+
+.tf-dropzone {
+  border: 2px dashed var(--tf-border-strong);
+  border-radius: var(--tf-radius);
+  background-color: var(--tf-surface-muted);
+  padding: 2.1rem 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tf-dropzone.drag-over {
+  border-color: var(--tf-rust);
+  background-color: var(--tf-rust-soft);
+}

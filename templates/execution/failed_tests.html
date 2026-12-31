@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Failed Tests — TestForge{% endblock %}
+{% block topbar_title %}Failed Test Diagnostics{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Failed Test Cases &amp; Assertion Mismatches</h1>
+    <p class="tf-page-subtitle">Compare expected behavior against runtime Pytest output to refine scenario assertions or fix source bugs.</p>
+  </div>
+  <a href="{{ url_for('execution.execution_dashboard') }}" class="btn btn-sm btn-outline-secondary">&larr; Execution Hub</a>
+</div>
+
+<div class="tf-card">
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead><tr><th>Project</th><th>Test Name</th><th>Diagnostic Category</th><th>Run</th><th>Failure Trace</th></tr></thead>
+      <tbody>
+        {% for f in failures %}
+          <tr>
+            <td class="small fw-semibold">{{ f.project_name }}</td>
+            <td class="tf-mono small">{{ f.test_name }}</td>
+            <td><span class="tf-badge tf-badge-crimson">{{ f.failure_category }}</span></td>
+            <td><a href="{{ url_for('execution.execution_results', execution_id=f.execution_id) }}" class="small">Run #{{ f.execution_id }}</a></td>
+            <td><pre class="tf-terminal-box" style="max-height: 140px; margin: 0;">{{ f.failure_detail }}</pre></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">Zero failed tests recorded across runs.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

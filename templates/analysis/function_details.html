@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ fn.qualified_name }} — Function AST Details — TestForge{% endblock %}
+{% block topbar_title %}Function AST · {{ fn.qualified_name }}{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title tf-mono">{{ fn.qualified_name }}</h1>
+    <p class="tf-page-subtitle">{{ fn.project_name }} · <span class="tf-mono">{{ fn.relative_path }}</span> (L{{ fn.line_start }}–{{ fn.line_end }})</p>
+  </div>
+  <div class="d-flex gap-2">
+    <span class="tf-badge {{ fn.risk_level|risk_badge }} align-self-center">CC {{ fn.cyclomatic_complexity }} · Rank {{ fn.complexity_rank }} · {{ fn.risk_level }}</span>
+    <a href="{{ url_for('test_cases.list_test_cases', project_id=fn.project_id) }}" class="btn btn-sm btn-outline-secondary">All Project Scenarios</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Source Snippet</span>
+        <span class="small text-muted">Return type: <code class="tf-mono">{{ fn.inferred_return_type }}</code></span>
+      </div>
+      <div class="tf-card-body">
+        <pre class="tf-code-block">{{ fn.source_snippet }}</pre>
+        {% if fn.docstring %}
+          <div class="small text-muted mt-2"><strong>Docstring:</strong> {{ fn.docstring }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Parameters &amp; AST Execution Branches</span>
+      </div>
+      <div class="tf-card-body">
+        <h6 class="small text-uppercase text-muted fw-bold mb-2">Parameters ({{ parameters|length }})</h6>
+        <div class="table-responsive mb-3">
+          <table class="tf-table">
+            <thead><tr><th>Name</th><th>Kind</th><th>Type</th><th>Default</th><th>AST Constraints</th></tr></thead>
+            <tbody>
+              {% for pr in parameters %}
+                <tr>
+                  <td class="tf-mono fw-semibold">{{ pr.name }}</td>
+                  <td class="small">{{ pr.kind }}</td>
+                  <td><span class="tf-ast-pill">{{ pr.type_annotation or pr.inferred_type }}</span></td>
+                  <td class="tf-mono small">{{ pr.default_value if pr.has_default else 'required' }}</td>
+                  <td class="small text-muted">{{ pr.constraints|join('; ') or '—' }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="small text-muted">Zero parameters.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <h6 class="small text-uppercase text-muted fw-bold mb-2">Detected Execution Branches ({{ fn.branches|length }})</h6>
+        {% for br in fn.branches %}
+          <div class="tf-branch-item {% if br.kind == 'else' %}branch-else{% elif br.kind == 'except' %}branch-except{% endif %}">
+            <div class="d-flex justify-content-between small fw-semibold">
+              <span>{{ br.branch_id }} · {{ br.label }}</span>
+              <span class="tf-mono text-muted">L{{ br.line }}</span>
+            </div>
+            <div class="small text-muted mt-1">Outcome: <span class="tf-mono">{{ br.outcome_type }} {{ br.outcome_expr }}</span></div>
+          </div>
+        {% endfor %}
+
+        {% if fn.boundaries %}
+          <h6 class="small text-uppercase text-muted fw-bold mt-3 mb-2">Smart Boundaries</h6>
+          <div class="d-flex flex-wrap gap-2">
+            {% for b in fn.boundaries %}
+              <span class="tf-badge tf-badge-amber">{{ b.parameter }}: {{ b.test_values|join(', ') }} ({{ b.source_expression }})</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="tf-card-header">
+    <span class="fw-semibold">Generated Test Scenarios for {{ fn.qualified_name }} ({{ test_cases|length }})</span>
+  </div>
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Scenario</th>
+          <th>Category</th>
+          <th>Inputs</th>
+          <th>Expected Behavior</th>
+          <th>Assertion</th>
+          <th>Quality</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tc in test_cases %}
+          <tr>
+            <td class="small fw-semibold"><a href="{{ url_for('test_cases.test_case_details', test_case_id=tc.id) }}">{{ tc.title }}</a></td>
+            <td><span class="tf-badge {{ tc.category|category_badge }}">{{ tc.category }}</span></td>
+            <td class="tf-mono small">{{ tc.input_display }}</td>
+            <td class="small">{{ tc.expected_behavior }}</td>
+            <td><code class="tf-assertion-preview">{{ tc.assertion_code }}</code></td>
+            <td class="small fw-semibold">{{ tc.assertion_quality_score }}</td>
+            <td><span class="tf-badge {{ tc.status|status_badge }}">{{ tc.status }}</span></td>
+            <td class="text-end"><a href="{{ url_for('test_cases.edit_test_case', test_case_id=tc.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-3">No scenarios generated for this function.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

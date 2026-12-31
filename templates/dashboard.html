@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TestForge{% endblock %}
+{% block topbar_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Quality &amp; Test Generation Dashboard</h1>
+    <p class="tf-page-subtitle">Cross-project AST coverage, complexity hotspots, Pytest execution results, and assertion quality metrics.</p>
+  </div>
+  <form method="get" action="{{ url_for('dashboard.dashboard') }}" class="d-flex align-items-center gap-2">
+    <select name="project_id" id="tfDashProjectFilter" class="form-select form-select-sm" style="min-width: 220px;">
+      <option value="">All Projects</option>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="tf-kpi-grid">
+  <div class="tf-kpi-card accent-rust">
+    <div class="tf-kpi-label">Projects Analyzed</div>
+    <div class="tf-kpi-value">{{ metrics.total_projects }}</div>
+    <div class="tf-kpi-meta">{{ metrics.open_recommendations }} open recommendations</div>
+  </div>
+  <div class="tf-kpi-card accent-sage">
+    <div class="tf-kpi-label">Functions Identified</div>
+    <div class="tf-kpi-value">{{ metrics.total_functions }}</div>
+    <div class="tf-kpi-meta">Avg assertion quality {{ metrics.avg_quality }}/100</div>
+  </div>
+  <div class="tf-kpi-card accent-amber">
+    <div class="tf-kpi-label">Scenarios Generated</div>
+    <div class="tf-kpi-value">{{ metrics.total_scenarios }}</div>
+    <div class="tf-kpi-meta">Across 7 scenario categories</div>
+  </div>
+  <div class="tf-kpi-card accent-olive">
+    <div class="tf-kpi-label">Passed / Failed Runs</div>
+    <div class="tf-kpi-value">{{ metrics.passed_tests }} / {{ metrics.failed_tests }}</div>
+    <div class="tf-kpi-meta">{{ metrics.pass_rate }}% execution pass rate</div>
+  </div>
+  <div class="tf-kpi-card accent-crimson">
+    <div class="tf-kpi-label">Coverage Score</div>
+    <div class="tf-kpi-value">{{ metrics.avg_coverage }}%</div>
+    <div class="tf-kpi-meta">Weighted function + branch + line</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Coverage by Project</span>
+        <a href="{{ url_for('coverage.coverage_dashboard') }}" class="small">Details &rarr;</a>
+      </div>
+      <div class="tf-card-body">
+        <div class="tf-chart-wrap"><canvas id="tfCoverageChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Scenario Distribution</span>
+        <a href="{{ url_for('test_cases.list_test_cases') }}" class="small">Browse &rarr;</a>
+      </div>
+      <div class="tf-card-body">
+        <div class="tf-chart-wrap"><canvas id="tfCategoryChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Radon Risk Tiers</span>
+        <a href="{{ url_for('analysis.complexity_view') }}" class="small">Inspect &rarr;</a>
+      </div>
+      <div class="tf-card-body">
+        <div class="tf-chart-wrap"><canvas id="tfRiskChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="tf-card">
+      <div class="tf-card-header">
+        <span class="fw-semibold">High-Complexity Functions Prioritized for Testing</span>
+        <a href="{{ url_for('analysis.complexity_view') }}" class="small">All metrics &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="tf-table">
+          <thead>
+            <tr>
+              <th>Function</th>
+              <th>Module</th>
+              <th>CC</th>
+              <th>Branches</th>
+              <th>Tests</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fn in top_functions %}
+              <tr>
+                <td><a href="{{ url_for('functions.function_details', function_id=fn.id) }}" class="tf-mono fw-semibold">{{ fn.qualified_name }}</a></td>
+                <td class="small text-muted">{{ fn.relative_path }}</td>
+                <td class="fw-semibold">{{ fn.cyclomatic_complexity }}</td>
+                <td>{{ fn.branch_count }}</td>
+                <td>{{ fn.test_count }}</td>
+                <td><span class="tf-badge {{ fn.risk_level|risk_badge }}">{{ fn.risk_level }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No analyzed functions yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="tf-card">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Top Recommendations</span>
+        <a href="{{ url_for('recommendations.list_recommendations') }}" class="small">View all &rarr;</a>
+      </div>
+      <div class="tf-card-body">
+        {% for rec in recommendations %}
+          <div class="pb-2 mb-2 border-bottom">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="fw-semibold small">{{ rec.title }}</div>
+              <span class="tf-badge {{ rec.priority_label|priority_badge }}">{{ rec.priority_label }}</span>
+            </div>
+            <div class="small text-muted mt-1">{{ rec.description }}</div>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No pending recommendations.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="tfDashboardChartData">{{ chart_payload|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,20 @@
+/* Print-ready Report Preview Sheet */
+
+.tf-report-sheet {
+  background: #ffffff;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius);
+  padding: 2rem;
+  box-shadow: var(--tf-shadow);
+}
+
+@media print {
+  .tf-sidebar,
+  .tf-topbar,
+  .no-print {
+    display: none !important;
+  }
+  .tf-content {
+    padding: 0 !important;
+  }
+}

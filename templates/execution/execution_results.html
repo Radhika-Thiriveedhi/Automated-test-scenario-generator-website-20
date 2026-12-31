@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Execution Results #{{ execution.id }} — TestForge{% endblock %}
+{% block topbar_title %}Execution Results{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">{{ execution.run_label }} <span class="tf-badge {{ execution.status|status_badge }} ms-2 align-middle">{{ execution.status }}</span></h1>
+    <p class="tf-page-subtitle">{{ execution.project_name }} · {{ execution.passed_tests }}/{{ execution.total_tests }} passed in {{ execution.duration_seconds }}s</p>
+  </div>
+  <div class="d-flex gap-2">
+    <select id="tfExecOutcomeFilter" class="form-select form-select-sm" style="width: 150px;">
+      <option value="">All Outcomes</option>
+      <option value="passed">Passed</option>
+      <option value="failed">Failed</option>
+      <option value="error">Error</option>
+    </select>
+    <a href="{{ url_for('execution.execution_dashboard') }}" class="btn btn-sm btn-outline-secondary">&larr; All Runs</a>
+  </div>
+</div>
+
+<div class="tf-card mb-3">
+  <div class="tf-card-header"><span class="fw-semibold">Per-Test Case Breakdown</span></div>
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead><tr><th>Test Function</th><th>Outcome</th><th>Diagnostic Category</th><th>Failure Detail</th></tr></thead>
+      <tbody>
+        {% for r in results %}
+          <tr data-exec-outcome="{{ r.outcome }}">
+            <td class="tf-mono small fw-semibold">{{ r.test_name }}</td>
+            <td><span class="tf-badge {{ r.outcome|status_badge }}">{{ r.outcome|upper }}</span></td>
+            <td class="small">{{ r.failure_category or '—' }}</td>
+            <td class="small tf-mono text-danger">{{ r.failure_detail[:180] if r.failure_detail else '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-3">No per-test cases parsed. Check raw Pytest output below.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="tf-card-header"><span class="fw-semibold">Sandbox Pytest Console Log</span></div>
+  <div class="tf-card-body">
+    <pre class="tf-terminal-box">{{ execution.raw_output }}</pre>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/execution.js') }}"></script>{% endblock %}

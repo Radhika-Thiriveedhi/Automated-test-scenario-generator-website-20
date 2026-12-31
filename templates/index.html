@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}TestForge — Quick AST Sandbox &amp; Workbench{% endblock %}
+{% block topbar_title %}Quick AST Sandbox{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Automated Python Test Scenario Workbench</h1>
+    <p class="tf-page-subtitle">Inspect Python functions via static AST without executing target code, review generated edge &amp; boundary scenarios, and run approved Pytest suites in an isolated sandbox.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline-secondary">Open Analytics Dashboard</a>
+    <a href="{{ url_for('upload.upload_project') }}" class="btn btn-primary">Upload Project (.py / .zip)</a>
+  </div>
+</div>
+
+<div class="tf-kpi-grid">
+  <div class="tf-kpi-card accent-rust">
+    <div class="tf-kpi-label">Analyzed Projects</div>
+    <div class="tf-kpi-value">{{ stats.projects }}</div>
+    <div class="tf-kpi-meta">SQLite workspace repositories</div>
+  </div>
+  <div class="tf-kpi-card accent-sage">
+    <div class="tf-kpi-label">Extracted Functions</div>
+    <div class="tf-kpi-value">{{ stats.functions }}</div>
+    <div class="tf-kpi-meta">Functions &amp; class methods</div>
+  </div>
+  <div class="tf-kpi-card accent-amber">
+    <div class="tf-kpi-label">Generated Scenarios</div>
+    <div class="tf-kpi-value">{{ stats.scenarios }}</div>
+    <div class="tf-kpi-meta">Positive, boundary &amp; exception</div>
+  </div>
+  <div class="tf-kpi-card accent-olive">
+    <div class="tf-kpi-label">Average Coverage</div>
+    <div class="tf-kpi-value">{{ stats.avg_coverage }}%</div>
+    <div class="tf-kpi-meta">{{ stats.executions }} isolated Pytest runs</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Try Static AST Analyzer Live</span>
+        <span class="tf-badge tf-badge-taupe">No code executed</span>
+      </div>
+      <div class="tf-card-body">
+        <form method="post" action="{{ url_for('main.index') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <label for="tfQuickCode" class="form-label small fw-semibold text-muted">Python Function or Class Snippet</label>
+            <textarea id="tfQuickCode" name="source_code" rows="11" class="form-control tf-mono" style="font-size: 0.83rem;">{{ snippet_text }}</textarea>
+          </div>
+          <div class="row g-2 align-items-end">
+            <div class="col-sm-6">
+              <label for="tfQuickName" class="form-label small text-muted mb-1">Optional Project Name (to save)</label>
+              <input type="text" id="tfQuickName" name="project_name" class="form-control form-control-sm" placeholder="e.g., Age Eligibility Check">
+            </div>
+            <div class="col-sm-6 d-flex gap-2 justify-content-sm-end">
+              <button type="submit" name="action" value="preview" class="btn btn-sm btn-primary">Analyze Snippet</button>
+              <button type="submit" name="action" value="save_project" class="btn btn-sm btn-success">Save &amp; Generate Suite</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="tf-card h-100">
+      <div class="tf-card-header">
+        <span class="fw-semibold">AST Findings &amp; Scenario Suggestions</span>
+        <span class="small text-muted">Review &amp; edit expected behavior before running</span>
+      </div>
+      <div class="tf-card-body">
+        {% if quick_result %}
+          {% if quick_result.error %}
+            <div class="alert alert-danger">{{ quick_result.error }}</div>
+          {% elif not quick_result.entries %}
+            <p class="text-muted mb-0">No Python functions or methods detected in the snippet.</p>
+          {% else %}
+            {% for item in quick_result.entries %}
+              <div class="mb-3 pb-2 border-bottom">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <div>
+                    <span class="tf-mono fw-semibold">{{ item.function.qualified_name }}</span>
+                    <span class="tf-badge tf-badge-taupe ms-1">CC: {{ item.function.cyclomatic_complexity }} ({{ item.function.complexity_rank }})</span>
+                    <span class="tf-badge tf-badge-amber ms-1">{{ item.function.branches|length }} branches</span>
+                  </div>
+                  <span class="small text-muted">Returns: <span class="tf-mono">{{ item.function.inferred_return_type }}</span></span>
+                </div>
+                <div class="table-responsive">
+                  <table class="tf-table">
+                    <thead>
+                      <tr>
+                        <th>Input</th>
+                        <th>Expected Result</th>
+                        <th>Scenario</th>
+                        <th>Pytest Assertion</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for sc in item.scenarios %}
+                        <tr>
+                          <td class="tf-mono small">{{ sc.input_display }}</td>
+                          <td class="small">{{ sc.expected_behavior }}</td>
+                          <td><span class="tf-badge {{ sc.category|category_badge }}">{{ sc.category }}</span></td>
+                          <td><code class="small tf-mono">{{ sc.assertion_code }}</code></td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% else %}
+          <p class="text-muted small mb-2">Click <strong>Analyze Snippet</strong> to inspect how TestForge extracts branches, boundary thresholds, and type probes from <code>check_age(age)</code> or any custom function.</p>
+          <div class="row g-2 mt-2">
+            <div class="col-md-6">
+              <div class="p-3 rounded" style="background: var(--tf-surface-muted); border: 1px solid var(--tf-border);">
+                <div class="fw-semibold small mb-1">1. Static AST Inspection</div>
+                <div class="small text-muted">Parses parameters, defaults, conditions, loops, exceptions, and Radon cyclomatic complexity without importing or running target code.</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded" style="background: var(--tf-surface-muted); border: 1px solid var(--tf-border);">
+                <div class="fw-semibold small mb-1">2. Review &amp; Isolated Execution</div>
+                <div class="small text-muted">Separates verified returns from type-probe suggestions so engineers can edit expected values before running Pytest in a scrubbed temporary sandbox.</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="small fw-semibold mb-2">Built-in Sample Repositories Ready to Explore</div>
+            <div class="d-flex flex-wrap gap-2">
+              {% for p in projects[:4] %}
+                <a href="{{ url_for('projects.project_details', project_id=p.id) }}" class="btn btn-sm btn-outline-secondary">
+                  {{ p.name }} ({{ p.function_count }} fns · {{ p.test_case_count }} tests)
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="tf-card-header">
+    <span class="fw-semibold">Active Projects</span>
+    <a href="{{ url_for('projects.list_projects') }}" class="small fw-semibold">View all projects &rarr;</a>
+  </div>
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Source</th>
+          <th>Files</th>
+          <th>Functions</th>
+          <th>Scenarios</th>
+          <th>Coverage</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+          <tr>
+            <td>
+              <a href="{{ url_for('projects.project_details', project_id=p.id) }}" class="fw-semibold">{{ p.name }}</a>
+              <div class="small text-muted">{{ p.description[:75] }}{% if p.description|length > 75 %}...{% endif %}</div>
+            </td>
+            <td><span class="tf-badge tf-badge-taupe">{{ p.source_type }}</span></td>
+            <td>{{ p.file_count }}</td>
+            <td>{{ p.function_count }}</td>
+            <td>{{ p.test_case_count }}</td>
+            <td><span class="fw-semibold">{{ p.latest_coverage or 0 }}%</span></td>
+            <td class="text-end">
+              <a href="{{ url_for('test_cases.list_test_cases', project_id=p.id) }}" class="btn btn-sm btn-outline-secondary">Scenarios</a>
+              <a href="{{ url_for('projects.project_details', project_id=p.id) }}" class="btn btn-sm btn-outline-primary">Inspect</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No projects analyzed yet. Upload a Python file or load a sample project.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

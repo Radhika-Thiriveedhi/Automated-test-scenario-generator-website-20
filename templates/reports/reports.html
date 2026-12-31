@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Reports — TestForge{% endblock %}
+{% block topbar_title %}PDF &amp; Matrix Reports{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Generated QA &amp; Coverage Reports</h1>
+    <p class="tf-page-subtitle">Export executive PDF summaries with ReportLab, preview printable reports, or download CSV test matrices.</p>
+  </div>
+</div>
+
+<div class="tf-card mb-4">
+  <div class="tf-card-header"><span class="fw-semibold">Generate Project Report</span></div>
+  <div class="tf-card-body">
+    <div class="row g-2">
+      {% for p in projects %}
+        <div class="col-md-4">
+          <div class="p-3 rounded" style="border: 1px solid var(--tf-border); background: var(--tf-surface-muted);">
+            <div class="fw-semibold mb-1">{{ p.name }}</div>
+            <div class="small text-muted mb-2">{{ p.function_count }} functions · {{ p.test_case_count }} scenarios</div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('reports.report_preview', project_id=p.id) }}" class="btn btn-sm btn-outline-secondary">HTML Preview</a>
+              <form method="post" action="{{ url_for('reports.generate_report', project_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" name="report_type" value="executive_pdf" class="btn btn-sm btn-primary">Download PDF</button>
+              </form>
+              <form method="post" action="{{ url_for('reports.generate_report', project_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" name="report_type" value="csv_matrix" class="btn btn-sm btn-outline-primary">CSV</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="tf-card-header"><span class="fw-semibold">Exported Report Archive</span></div>
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead><tr><th>Title</th><th>Project</th><th>Type</th><th>Size</th><th>Created</th><th class="text-end">Download</th></tr></thead>
+      <tbody>
+        {% for rp in reports %}
+          <tr>
+            <td class="fw-semibold">{{ rp.title }}</td>
+            <td class="small">{{ rp.project_name }}</td>
+            <td><span class="tf-badge tf-badge-taupe">{{ rp.report_type }}</span></td>
+            <td class="small">{{ rp.file_size|format_bytes }}</td>
+            <td class="small text-muted">{{ rp.created_at|format_ts }}</td>
+            <td class="text-end"><a href="{{ url_for('reports.download_report', report_id=rp.id) }}" class="btn btn-sm btn-outline-primary">Download PDF</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No PDF reports exported yet. Choose a project above to generate one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

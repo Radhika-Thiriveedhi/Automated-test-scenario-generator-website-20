@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Coverage Overview — TestForge{% endblock %}
+{% block topbar_title %}Test Coverage Analyzer{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Function, Branch &amp; Line Coverage</h1>
+    <p class="tf-page-subtitle">Measures scenario reachability across functions and conditional branches, upgraded with real coverage.py metrics on execution.</p>
+  </div>
+  <form method="get">
+    <select name="project_id" data-auto-submit class="form-select form-select-sm" style="min-width: 220px;">
+      {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if coverage %}
+<div class="tf-kpi-grid">
+  <div class="tf-kpi-card accent-rust"><div class="tf-kpi-label">Overall Score</div><div class="tf-kpi-value">{{ coverage.overall_score }}%</div><div class="tf-kpi-meta">Mode: {{ coverage.details.get('measurement_mode', 'static') }}</div></div>
+  <div class="tf-kpi-card accent-sage"><div class="tf-kpi-label">Function Coverage</div><div class="tf-kpi-value">{{ coverage.function_coverage_pct }}%</div><div class="tf-kpi-meta">{{ coverage.tested_functions }}/{{ coverage.total_functions }} functions</div></div>
+  <div class="tf-kpi-card accent-amber"><div class="tf-kpi-label">Branch Coverage</div><div class="tf-kpi-value">{{ coverage.branch_coverage_pct }}%</div><div class="tf-kpi-meta">{{ coverage.covered_branches }}/{{ coverage.total_branches }} AST branches</div></div>
+  <div class="tf-kpi-card accent-olive"><div class="tf-kpi-label">Line Coverage</div><div class="tf-kpi-value">{{ coverage.line_coverage_pct }}%</div><div class="tf-kpi-meta">{{ coverage.covered_lines }}/{{ coverage.total_lines }} lines</div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('coverage.function_coverage', project_id=selected_project_id) }}" class="btn btn-sm btn-outline-primary">Function Coverage</a>
+  <a href="{{ url_for('coverage.branch_coverage', project_id=selected_project_id) }}" class="btn btn-sm btn-outline-primary">Branch Coverage</a>
+  <a href="{{ url_for('coverage.missing_tests', project_id=selected_project_id) }}" class="btn btn-sm btn-outline-secondary">Missing Test Gaps ({{ coverage.details.get('missing_gaps', [])|length }})</a>
+</div>
+
+<div class="tf-card">
+  <div class="tf-card-header"><span class="fw-semibold">Module Coverage Breakdown</span></div>
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead><tr><th>Module File</th><th>Functions</th><th>Tested</th><th>Coverage</th><th>Scenarios</th><th>Avg Complexity</th></tr></thead>
+      <tbody>
+        {% for f in coverage.details.get('file_breakdown', []) %}
+          <tr>
+            <td class="tf-mono fw-semibold">{{ f.relative_path }}</td>
+            <td>{{ f.functions }}</td>
+            <td>{{ f.tested }}</td>
+            <td style="min-width: 170px;">
+              <div class="d-flex align-items-center gap-2">
+                <div class="tf-cov-track flex-grow-1"><div class="tf-cov-fill {% if f.coverage_pct < 60 %}crit{% elif f.coverage_pct < 85 %}warn{% endif %}" style="width: {{ f.coverage_pct }}%;"></div></div>
+                <span class="small fw-semibold">{{ f.coverage_pct }}%</span>
+              </div>
+            </td>
+            <td>{{ f.total_tests }}</td>
+            <td>{{ f.avg_complexity }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  <div class="tf-card p-4 text-muted">No projects available for coverage inspection.</div>
+{% endif %}
+{% endblock %}

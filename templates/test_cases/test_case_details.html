@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ tc.title }} — TestForge{% endblock %}
+{% block topbar_title %}Scenario Detail{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">{{ tc.title }}</h1>
+    <p class="tf-page-subtitle">{{ tc.project_name }} · <span class="tf-mono">{{ tc.qualified_name }}</span></p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('test_cases.edit_test_case', test_case_id=tc.id) }}" class="btn btn-sm btn-primary">Edit Expected Output</a>
+    <form method="post" action="{{ url_for('test_cases.update_status', test_case_id=tc.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="status" value="approved">
+      <button type="submit" class="btn btn-sm btn-success">Approve</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="tf-card">
+      <div class="tf-card-header"><span class="fw-semibold">Scenario Specification</span></div>
+      <div class="tf-card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4 text-muted">Category</dt><dd class="col-sm-8"><span class="tf-badge {{ tc.category|category_badge }}">{{ tc.category }}</span></dd>
+          <dt class="col-sm-4 text-muted">Status</dt><dd class="col-sm-8"><span class="tf-badge {{ tc.status|status_badge }}">{{ tc.status }}</span></dd>
+          <dt class="col-sm-4 text-muted">Priority</dt><dd class="col-sm-8"><span class="tf-badge {{ tc.priority|priority_badge }}">{{ tc.priority }}</span></dd>
+          <dt class="col-sm-4 text-muted">Inputs</dt><dd class="col-sm-8 tf-mono">{{ tc.input_display }}</dd>
+          <dt class="col-sm-4 text-muted">Expected Behavior</dt><dd class="col-sm-8">{{ tc.expected_behavior }}</dd>
+          <dt class="col-sm-4 text-muted">Verification Note</dt><dd class="col-sm-8 text-muted">{{ tc.actual_behavior_note or '—' }}</dd>
+          <dt class="col-sm-4 text-muted">Rationale</dt><dd class="col-sm-8">{{ tc.rationale or '—' }}</dd>
+          <dt class="col-sm-4 text-muted">Assertion Quality</dt><dd class="col-sm-8 fw-semibold">{{ tc.assertion_quality_score }} / 100</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tf-card">
+      <div class="tf-card-header">
+        <span class="fw-semibold">Generated Pytest Code</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-target="tfScenarioCode">Copy</button>
+      </div>
+      <div class="tf-card-body">
+        <pre id="tfScenarioCode" class="tf-code-block">def {{ tc.test_function_name }}():
+    {{ tc.assertion_code }}</pre>
+        <div class="mt-3 d-flex justify-content-between">
+          <a href="{{ url_for('test_cases.list_test_cases', project_id=tc.project_id) }}" class="btn btn-sm btn-outline-secondary">&larr; Back to Scenarios</a>
+          <form method="post" action="{{ url_for('test_cases.delete_test_case', test_case_id=tc.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete Scenario</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

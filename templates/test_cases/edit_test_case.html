@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Edit Scenario — TestForge{% endblock %}
+{% block topbar_title %}Edit Test Scenario{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Edit Expected Behavior &amp; Inputs</h1>
+    <p class="tf-page-subtitle">Function: <span class="tf-mono">{{ tc.qualified_name }}</span> · Static suggestions can be refined before running Pytest.</p>
+  </div>
+  <a href="{{ url_for('test_cases.test_case_details', test_case_id=tc.id) }}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+</div>
+
+<div class="tf-card" style="max-width: 760px;">
+  <div class="tf-card-body">
+    <form method="post" action="{{ url_for('test_cases.edit_test_case', test_case_id=tc.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3 mb-3">
+        <div class="col-md-8">
+          <label class="form-label fw-semibold">Scenario Title</label>
+          <input type="text" name="title" class="form-control" value="{{ tc.title }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Category</label>
+          <select name="category" class="form-select">
+            {% for cat in categories %}<option value="{{ cat }}" {% if tc.category == cat %}selected{% endif %}>{{ cat|capitalize }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Positional Args (Python list)</label>
+          <input type="text" name="input_args" class="form-control tf-mono" value="{{ tc.input_args_json }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Keyword Args (Python dict)</label>
+          <input type="text" name="input_kwargs" class="form-control tf-mono" value="{{ tc.input_kwargs_json }}">
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Expected Return Value</label>
+          <input type="text" name="expected_value" class="form-control tf-mono" value="{{ tc.expected_value }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Expected Exception (optional)</label>
+          <input type="text" name="expected_exception" class="form-control tf-mono" value="{{ tc.expected_exception }}">
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Priority</label>
+          <select name="priority" class="form-select">
+            {% for pr in ('high', 'medium', 'low') %}<option value="{{ pr }}" {% if tc.priority == pr %}selected{% endif %}>{{ pr|capitalize }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Review Status</label>
+          <select name="status" class="form-select">
+            {% for st in statuses %}<option value="{{ st }}" {% if st == 'approved' or tc.status == st %}selected{% endif %}>{{ st|capitalize }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Expected vs Actual Behavior Notes</label>
+        <input type="text" name="actual_behavior_note" class="form-control" value="{{ tc.actual_behavior_note }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Rationale</label>
+        <textarea name="rationale" rows="2" class="form-control">{{ tc.rationale }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Save &amp; Regenerate Assertion</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

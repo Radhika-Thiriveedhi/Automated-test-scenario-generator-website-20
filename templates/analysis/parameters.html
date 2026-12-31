@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Parameters — TestForge{% endblock %}
+{% block topbar_title %}Extracted Parameters{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Function Parameters &amp; Inferred Types</h1>
+    <p class="tf-page-subtitle">Positional, keyword-only, and default values inferred from type hints and AST usage.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <input type="search" id="tfAnalysisSearch" class="form-control form-control-sm" placeholder="Filter parameters..." style="width: 200px;">
+    <form method="get">
+      <select name="project_id" data-auto-submit class="form-select form-select-sm">
+        <option value="">All Projects</option>
+        {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+<div class="tf-card">
+  <div class="table-responsive">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Function</th>
+          <th>Kind</th>
+          <th>Annotation</th>
+          <th>Inferred Type</th>
+          <th>Default</th>
+          <th>AST Constraints</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pr in parameters %}
+          <tr data-filter-row>
+            <td class="tf-mono fw-semibold">{{ pr.name }}</td>
+            <td><a href="{{ url_for('functions.function_details', function_id=pr.function_id) }}" class="tf-mono small">{{ pr.qualified_name }}</a></td>
+            <td class="small">{{ pr.kind }}</td>
+            <td class="tf-mono small">{{ pr.type_annotation or '—' }}</td>
+            <td><span class="tf-ast-pill">{{ pr.inferred_type }}</span></td>
+            <td class="tf-mono small">{{ pr.default_value if pr.has_default else 'required' }}</td>
+            <td class="small text-muted">{{ pr.constraints|join('; ') or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No parameters extracted.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>{% endblock %}

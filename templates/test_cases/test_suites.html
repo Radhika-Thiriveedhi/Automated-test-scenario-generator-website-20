@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Pytest Suites — TestForge{% endblock %}
+{% block topbar_title %}Generated Pytest Suites{% endblock %}
+
+{% block content %}
+<div class="tf-page-head">
+  <div>
+    <h1 class="tf-page-title">Downloadable &amp; Executable Pytest Suites</h1>
+    <p class="tf-page-subtitle">Inspect synthesized Pytest files, copy assertions, download <code>.py</code> suites, or execute them in isolation.</p>
+  </div>
+  <form method="get">
+    <select name="project_id" data-auto-submit class="form-select form-select-sm">
+      <option value="">All Projects</option>
+      {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+{% for s in suites %}
+  <div class="tf-card mb-3">
+    <div class="tf-card-header">
+      <div>
+        <span class="fw-semibold">{{ s.name }}</span>
+        <span class="tf-badge tf-badge-taupe ms-2">{{ s.scenario_count }} scenarios · {{ s.approved_count }} approved</span>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-target="suite-code-{{ s.id }}">Copy Code</button>
+        <a href="{{ url_for('test_cases.download_suite', suite_id=s.id) }}" class="btn btn-sm btn-outline-primary">Download .py</a>
+        <form method="post" action="{{ url_for('execution.run_project_tests', project_id=s.project_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-success">Run in Sandbox</button>
+        </form>
+      </div>
+    </div>
+    <div class="tf-card-body">
+      <pre id="suite-code-{{ s.id }}" class="tf-code-block" style="max-height: 320px;">{{ s.code_preview }}</pre>
+    </div>
+  </div>
+{% else %}
+  <div class="tf-card p-4 text-center text-muted">No Pytest suites generated yet.</div>
+{% endfor %}
+{% endblock %}

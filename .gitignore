@@ -1,0 +1,29 @@
+# Python caches and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local runtime artifacts
+instance/*.db
+instance/*.db-journal
+uploads/*
+!uploads/.gitkeep
+extracted_projects/*
+!extracted_projects/.gitkeep
+generated_tests/*
+!generated_tests/.gitkeep
+generated_reports/*
+!generated_reports/.gitkeep
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
