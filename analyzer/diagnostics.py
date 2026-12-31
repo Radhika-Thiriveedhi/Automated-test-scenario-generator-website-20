@@ -36,3 +36,18 @@ def compute_function_diagnostic_stats(functions: list[dict[str, Any]]) -> dict[s
         "exception_hazard_count": exc_hazards,
         "boundary_count": boundaries,
     }
+
+
+def compute_scenario_readiness_stats(test_cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute approval ratio, duplicate ratio, and mean assertion quality score."""
+    active = [tc for tc in test_cases if tc.get("status") != "rejected" and not tc.get("is_duplicate")]
+    if not active:
+        return {"active_count": 0, "approved_ratio_pct": 0.0, "avg_assertion_quality": 0.0}
+
+    approved = sum(1 for tc in active if tc.get("status") in ("approved", "edited"))
+    qualities = [int(tc.get("assertion_quality_score", 0) or 0) for tc in active]
+    return {
+        "active_count": len(active),
+        "approved_ratio_pct": round((approved / len(active)) * 100.0, 1),
+        "avg_assertion_quality": round(sum(qualities) / len(active), 1),
+    }
