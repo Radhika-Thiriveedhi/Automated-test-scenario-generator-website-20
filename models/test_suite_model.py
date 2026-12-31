@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Any
 
-from database.db import query_all, query_one
+from database.db import query_one, query_project_scoped
 
 
 class TestSuiteModel:
@@ -38,26 +38,16 @@ class TestSuiteModel:
     def list_suites(
         conn: sqlite3.Connection, project_id: int | None = None
     ) -> list[dict[str, Any]]:
-        if project_id is not None:
-            return query_all(
-                conn,
-                """
-                SELECT ts.*, p.name AS project_name
-                FROM test_suites ts
-                JOIN projects p ON p.id = ts.project_id
-                WHERE ts.project_id = ?
-                ORDER BY ts.id DESC
-                """,
-                (project_id,),
-            )
-        return query_all(
+        return query_project_scoped(
             conn,
             """
             SELECT ts.*, p.name AS project_name
             FROM test_suites ts
             JOIN projects p ON p.id = ts.project_id
-            ORDER BY ts.id DESC
             """,
+            "ts.project_id",
+            "ORDER BY ts.id DESC",
+            project_id=project_id,
         )
 
     @staticmethod
@@ -105,26 +95,16 @@ class TestSuiteModel:
     def list_executions(
         conn: sqlite3.Connection, project_id: int | None = None
     ) -> list[dict[str, Any]]:
-        if project_id is not None:
-            return query_all(
-                conn,
-                """
-                SELECT te.*, p.name AS project_name
-                FROM test_executions te
-                JOIN projects p ON p.id = te.project_id
-                WHERE te.project_id = ?
-                ORDER BY te.id DESC
-                """,
-                (project_id,),
-            )
-        return query_all(
+        return query_project_scoped(
             conn,
             """
             SELECT te.*, p.name AS project_name
             FROM test_executions te
             JOIN projects p ON p.id = te.project_id
-            ORDER BY te.id DESC
             """,
+            "te.project_id",
+            "ORDER BY te.id DESC",
+            project_id=project_id,
         )
 
     @staticmethod

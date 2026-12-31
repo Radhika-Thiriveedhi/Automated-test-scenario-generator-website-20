@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Any
 
-from database.db import query_all
+from database.db import query_project_scoped
 
 
 class ClassModel:
@@ -52,26 +52,16 @@ class ClassModel:
     def list_by_project(
         conn: sqlite3.Connection, project_id: int | None = None
     ) -> list[dict[str, Any]]:
-        if project_id is not None:
-            return query_all(
-                conn,
-                """
-                SELECT c.*, pf.relative_path, p.name AS project_name
-                FROM classes c
-                JOIN project_files pf ON pf.id = c.file_id
-                JOIN projects p ON p.id = c.project_id
-                WHERE c.project_id = ?
-                ORDER BY pf.relative_path ASC, c.line_start ASC
-                """,
-                (project_id,),
-            )
-        return query_all(
+        return query_project_scoped(
             conn,
             """
             SELECT c.*, pf.relative_path, p.name AS project_name
             FROM classes c
             JOIN project_files pf ON pf.id = c.file_id
             JOIN projects p ON p.id = c.project_id
-            ORDER BY p.id DESC, pf.relative_path ASC, c.line_start ASC
             """,
+            "c.project_id",
+            "ORDER BY p.id DESC, pf.relative_path ASC, c.line_start ASC",
+            project_id=project_id,
+            order_project_sql="ORDER BY pf.relative_path ASC, c.line_start ASC",
         )

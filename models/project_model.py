@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Any
 
-from database.db import query_all, query_one
+from database.db import query_all, query_one, query_project_scoped
 
 
 class ProjectModel:
@@ -146,26 +146,16 @@ class ProjectModel:
     def list_history(
         conn: sqlite3.Connection, project_id: int | None = None
     ) -> list[dict[str, Any]]:
-        if project_id is not None:
-            return query_all(
-                conn,
-                """
-                SELECT h.*, p.name AS project_name
-                FROM analysis_history h
-                JOIN projects p ON p.id = h.project_id
-                WHERE h.project_id = ?
-                ORDER BY h.id DESC
-                """,
-                (project_id,),
-            )
-        return query_all(
+        return query_project_scoped(
             conn,
             """
             SELECT h.*, p.name AS project_name
             FROM analysis_history h
             JOIN projects p ON p.id = h.project_id
-            ORDER BY h.id DESC
             """,
+            "h.project_id",
+            "ORDER BY h.id DESC",
+            project_id=project_id,
         )
 
     @staticmethod
