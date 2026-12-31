@@ -142,3 +142,12 @@ def api_load_sample(sample_key: str):
     except (ValueError, FileNotFoundError) as exc:
         return jsonify({"error": str(exc)}), 404
     return jsonify({"id": pid, "project": ProjectModel.get_by_id(conn, pid)}), 201
+
+
+@api_bp.get("/projects/<int:project_id>/quality-metrics")
+def api_quality_metrics(project_id: int):
+    conn = get_db()
+    if not ProjectModel.get_by_id(conn, project_id):
+        return jsonify({"error": "Project not found"}), 404
+    cases = TestCaseModel.list_by_project(conn, project_id)
+    return jsonify({"quality": get_test_quality_metrics(cases)})
