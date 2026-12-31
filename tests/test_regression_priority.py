@@ -84,3 +84,10 @@ def test_multi_project_tier1_sort() -> None:
     q_high = {"project_id": 2, "project_name": "High", "tier1_count": 4, "failed_execution_runs": 1}
     res = rollup_portfolio_regression_queue([q_low, q_high])
     assert res["total_tier1_hotspots"] == 4 and res["projects"][0]["project_name"] == "High"
+
+
+def test_rejected_ignored_in_regression() -> None:
+    fn = {"id": 9, "name": "pay", "cyclomatic_complexity": 4}
+    cases = [{"status": "rejected", "is_duplicate": 0}, {"status": "approved", "is_duplicate": 1}]
+    res = compute_function_regression_priority(fn, cases)
+    assert res["approved_scenarios"] == 0 and res["total_scenarios"] == 0
