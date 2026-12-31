@@ -13,8 +13,11 @@ class Config:
     """Default configuration for TestForge web application and analysis engines."""
 
     APP_NAME = "TestForge"
+    APP_VERSION = "1.0.0"
     APP_TAGLINE = "Static AST Analysis & Automated Pytest Scenario Workbench"
     SECRET_KEY = os.environ.get("TESTFORGE_SECRET_KEY", "testforge-local-workbench-key-2026")
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
     WTF_CSRF_ENABLED = True
 
     BASE_DIR = BASE_DIR
