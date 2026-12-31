@@ -6,10 +6,10 @@ import json
 import sqlite3
 from typing import Any
 
-from generator.assertion_generator import generate_assertion, score_assertion_quality
 from models.function_model import FunctionModel
 from models.test_case_model import TestCaseModel
-from utils.validators import parse_safe_python_literal, validate_identifier
+from services._scenario_builder import build_manual_scenario_spec
+from utils.validators import validate_identifier
 
 
 def update_test_case_scenario(
@@ -32,59 +32,19 @@ def update_test_case_scenario(
         raise ValueError(f"Test case {test_case_id} not found.")
     fn = FunctionModel.get_by_id(conn, int(tc["function_id"]))
 
-    _, args_val, _ = parse_safe_python_literal(raw_args or "[]")
-    if not isinstance(args_val, list):
-        args_val = [args_val] if raw_args.strip() else []
-
-    _, kwargs_val, _ = parse_safe_python_literal(raw_kwargs or "{}")
-    if not isinstance(kwargs_val, dict):
-        kwargs_val = {}
-
-    call_parts = [repr(a) for a in args_val] + [f"{k}={repr(v)}" for k, v in kwargs_val.items()]
-    arg_str = ", ".join(call_parts)
-    if fn and fn.get("is_method") and fn.get("class_name"):
-        call_expr = f"target_instance.{fn['name']}({arg_str})"
-    else:
-        call_expr = f"{tc['function_name']}({arg_str})"
-
-    exc_clean = (expected_exception or "").strip()
-    if exc_clean:
-        assertion = generate_assertion(call_expr, expected_exception=exc_clean)
-        exp_behavior = f"Raises {exc_clean}"
-        exp_val_str = ""
-    elif expected_value_raw.strip():
-        _, parsed_exp, _ = parse_safe_python_literal(expected_value_raw)
-        assertion = generate_assertion(call_expr, expected_value=parsed_exp, has_exact_value=True)
-        exp_behavior = f"Returns {repr(parsed_exp)}"
-        exp_val_str = repr(parsed_exp)
-    else:
-        assertion = generate_assertion(call_expr, has_exact_value=False)
-        exp_behavior = tc.get("expected_behavior", "Verify behavior")
-        exp_val_str = ""
-
-    quality = score_assertion_quality(assertion, exp_val_str, exc_clean, category)
-
-    TestCaseModel.update(
-        conn,
-        test_case_id,
-        {
-            "title": title.strip() or tc["title"],
-            "test_function_name": validate_identifier(tc["test_function_name"]),
-            "category": category,
-            "input_args": args_val,
-            "input_kwargs": kwargs_val,
-            "input_display": arg_str or "()",
-            "expected_behavior": exp_behavior,
-            "expected_value": exp_val_str,
-            "expected_exception": exc_clean,
-            "actual_behavior_note": actual_behavior_note.strip(),
-            "assertion_code": assertion,
-            "assertion_quality_score": quality,
-            "priority": priority,
-            "status": status,
-            "rationale": rationale.strip(),
-        },
+    spec = build_manual_scenario_spec(
+        fn,
+        tc["function_name"],
+        raw_args,
+        raw_kwargs,
+        expected_value_raw,
+        expected_exception,
+        category,
+        default_behavior=tc.get("expected_behavior", "Verify behavior"),
     )
+
+    payload = {**spec, "title": title.strip() or tc["title"], "test_function_name": validate_identifier(tc["test_function_name"]), "category": category, "actual_behavior_note": actual_behavior_note.strip(), "priority": priority, "status": status, "rationale": rationale.strip()}
+    TestCaseModel.update(conn, test_case_id, payload)
 
 
 def get_test_quality_metrics(test_cases: list[dict[str, Any]]) -> dict[str, Any]:

@@ -150,61 +150,22 @@ def create_custom_test_case(
     if not fn:
         raise ValueError("Selected function does not exist.")
 
-    ok_a, args_val, _ = parse_safe_python_literal(raw_args or "[]")
-    if not ok_a or not isinstance(args_val, list):
-        args_val = [args_val] if raw_args.strip() else []
+    from services._scenario_builder import build_manual_scenario_spec
 
-    ok_k, kwargs_val, _ = parse_safe_python_literal(raw_kwargs or "{}")
-    if not ok_k or not isinstance(kwargs_val, dict):
-        kwargs_val = {}
-
-    call_parts = [repr(a) for a in args_val] + [f"{k}={repr(v)}" for k, v in kwargs_val.items()]
-    arg_str = ", ".join(call_parts)
-    if fn.get("is_method") and fn.get("class_name"):
-        call_expr = f"target_instance.{fn['name']}({arg_str})"
-    else:
-        call_expr = f"{fn['name']}({arg_str})"
-
-    exc_clean = (expected_exception or "").strip()
-    if exc_clean:
-        assertion = generate_assertion(call_expr, expected_exception=exc_clean)
-        exp_behavior = f"Raises {exc_clean}"
-        exp_val_str = ""
-    elif expected_value_raw.strip():
-        _, parsed_exp, _ = parse_safe_python_literal(expected_value_raw)
-        assertion = generate_assertion(call_expr, expected_value=parsed_exp, has_exact_value=True)
-        exp_behavior = f"Returns {repr(parsed_exp)}"
-        exp_val_str = repr(parsed_exp)
-    else:
-        assertion = generate_assertion(call_expr, has_exact_value=False)
-        exp_behavior = "Custom behavior verification"
-        exp_val_str = ""
+    spec = build_manual_scenario_spec(
+        fn,
+        fn["name"],
+        raw_args,
+        raw_kwargs,
+        expected_value_raw,
+        expected_exception,
+        category,
+        default_behavior="Custom behavior verification",
+    )
 
     test_fn_name = validate_identifier(f"test_{fn['name']}_custom_{title[:24]}")
     existing_suites = TestSuiteModel.list_suites(conn, int(fn["project_id"]))
     suite_id = existing_suites[0]["id"] if existing_suites else None
 
-    return TestCaseModel.create(
-        conn,
-        {
-            "project_id": fn["project_id"],
-            "function_id": function_id,
-            "suite_id": suite_id,
-            "title": title.strip() or f"Custom case for {fn['name']}",
-            "test_function_name": test_fn_name,
-            "category": category,
-            "input_args": args_val,
-            "input_kwargs": kwargs_val,
-            "input_display": arg_str or "()",
-            "expected_behavior": exp_behavior,
-            "expected_value": exp_val_str,
-            "expected_exception": exc_clean,
-            "actual_behavior_note": "Created manually via Custom Test Input Builder.",
-            "assertion_code": assertion,
-            "assertion_quality_score": score_assertion_quality(assertion, exp_val_str, exc_clean, category),
-            "priority": priority,
-            "status": "approved",
-            "covered_branches": [],
-            "rationale": rationale.strip() or "Engineer-defined test input scenario.",
-        },
-    )
+    row_payload = {**spec, "project_id": fn["project_id"], "function_id": function_id, "suite_id": suite_id, "title": title.strip() or f"Custom case for {fn['name']}", "test_function_name": test_fn_name, "category": category, "actual_behavior_note": "Created manually via Custom Test Input Builder.", "priority": priority, "status": "approved", "covered_branches": [], "rationale": rationale.strip() or "Engineer-defined test input scenario."}
+    return TestCaseModel.create(conn, row_payload)
