@@ -70,3 +70,18 @@ def query_scalar(conn: sqlite3.Connection, sql: str, params: Iterable[Any] = ())
     cur = conn.execute(sql, tuple(params))
     row = cur.fetchone()
     return row[0] if row is not None else None
+
+
+def query_project_scoped(
+    conn: sqlite3.Connection,
+    select_from_sql: str,
+    where_column: str,
+    order_all_sql: str,
+    project_id: int | None = None,
+    order_project_sql: str | None = None,
+) -> list[dict[str, Any]]:
+    """Run a JOIN/SELECT query optionally filtered by project_id."""
+    if project_id is not None:
+        order_clause = order_project_sql or order_all_sql
+        return query_all(conn, f"{select_from_sql} WHERE {where_column} = ? {order_clause}", (project_id,))
+    return query_all(conn, f"{select_from_sql} {order_all_sql}")
