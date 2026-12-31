@@ -61,3 +61,17 @@ def score_project_mutation_readiness(
         "resilience_tier": tier,
         "functions": fn_scores,
     }
+
+
+def rollup_portfolio_mutation_readiness(reports: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate project mutation readiness scores ordered from weakest to strongest."""
+    ordered = sorted(reports, key=lambda r: (r["mutation_readiness_pct"], r["project_name"]))
+    avg_pct = round(sum(r["mutation_readiness_pct"] for r in ordered) / len(ordered), 1) if ordered else 0.0
+    weak_count = sum(1 for r in ordered if r["resilience_tier"] == "Weak")
+    return {
+        "project_count": len(ordered),
+        "average_mutation_readiness_pct": avg_pct,
+        "weak_project_count": weak_count,
+        "headline": f"{len(ordered)} project(s) scored; average mutation defense {avg_pct}%",
+        "projects": ordered,
+    }
