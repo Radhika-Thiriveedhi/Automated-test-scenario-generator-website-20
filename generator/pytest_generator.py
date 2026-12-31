@@ -97,7 +97,7 @@ def render_pytest_module(
 
         assertion_lines = (sc.get("assertion_code") or "assert True").splitlines()
         for al in assertion_lines:
-            lines.append(f"    {al.rstrip()}" if al.startswith("    ") else f"    {al}")
+            lines.append(al.rstrip() if al.startswith("    ") else f"    {al}")
 
         lines.append("")
         lines.append("")
