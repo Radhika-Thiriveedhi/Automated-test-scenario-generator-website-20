@@ -101,9 +101,11 @@ def rollup_portfolio_diagnostics(scorecards: list[dict[str, Any]]) -> dict[str, 
     grade_counts: dict[str, int] = {}
     for sc in ordered:
         grade_counts[sc["grade"]] = grade_counts.get(sc["grade"], 0) + 1
+    headline = f"{len(ordered)} project(s) audited; average readiness {avg_score}/100" if ordered else "No projects analyzed yet."
     return {
         "project_count": len(ordered),
         "average_readiness_score": avg_score,
         "grade_distribution": grade_counts,
+        "headline": headline,
         "projects": ordered,
     }
