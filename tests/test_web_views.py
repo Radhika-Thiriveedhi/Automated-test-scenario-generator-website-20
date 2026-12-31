@@ -79,3 +79,10 @@ def test_function_details_page(tmp_path: Path) -> None:
     fn_id = client.get(f"/api/projects/{pid}/functions").get_json()["functions"][0]["id"]
     resp = client.get(f"/functions/{fn_id}")
     assert resp.status_code == 200
+
+
+def test_case_detail_view(tmp_path: Path) -> None:
+    client = _web_client(tmp_path)
+    pid = client.post("/api/projects/sample/calculator").get_json()["id"]
+    tc_id = client.get(f"/api/projects/{pid}/scenarios").get_json()["scenarios"][0]["id"]
+    assert client.get(f"/test-cases/{tc_id}").status_code == 200
