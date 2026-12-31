@@ -92,3 +92,18 @@ def evaluate_project_diagnostics(
         "function_stats": fn_stats,
         "scenario_stats": sc_stats,
     }
+
+
+def rollup_portfolio_diagnostics(scorecards: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize multi-project readiness distribution ordered by remediation priority."""
+    ordered = sorted(scorecards, key=lambda item: (item["readiness_score"], item["project_name"]))
+    avg_score = round(sum(s["readiness_score"] for s in ordered) / len(ordered), 1) if ordered else 0.0
+    grade_counts: dict[str, int] = {}
+    for sc in ordered:
+        grade_counts[sc["grade"]] = grade_counts.get(sc["grade"], 0) + 1
+    return {
+        "project_count": len(ordered),
+        "average_readiness_score": avg_score,
+        "grade_distribution": grade_counts,
+        "projects": ordered,
+    }
