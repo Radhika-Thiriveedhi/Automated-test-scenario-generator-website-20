@@ -10,3 +10,8 @@
 
 ## PR Verification
 Every feature branch merges cleanly into `main` only when static duplication is zero and all tests pass.
+
+## Reference Docs
+- `docs/ARCHITECTURE.md`
+- `docs/SECURITY.md`
+- `docs/API_REFERENCE.md`
