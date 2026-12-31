@@ -33,3 +33,37 @@ def compute_function_regression_priority(
         "approved_scenarios": len(approved),
         "total_scenarios": len(active),
     }
+
+
+def rank_project_regression_queue(
+    project: dict[str, Any],
+    functions: list[dict[str, Any]],
+    test_cases: list[dict[str, Any]],
+    executions: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Produce ordered regression test queue and project release-risk grade."""
+    by_fn: dict[int, list[dict[str, Any]]] = {}
+    for tc in test_cases:
+        by_fn.setdefault(int(tc["function_id"]), []).append(tc)
+
+    ranked = [
+        compute_function_regression_priority(fn, by_fn.get(int(fn["id"]), []))
+        for fn in functions
+        if fn.get("name") != "__init__"
+    ]
+    ranked.sort(key=lambda item: (-item["priority_score"], item["qualified_name"]))
+    tier1 = sum(1 for r in ranked if r["regression_tier"] == "Tier-1 Immediate")
+    tier2 = sum(1 for r in ranked if r["regression_tier"] == "Tier-2 Elevated")
+    failed_runs = sum(1 for ex in (executions or []) if int(ex.get("failed_tests", 0)) > 0)
+    grade = "Grade C" if (tier1 >= 3 or failed_runs > 0) else ("Grade B" if (tier1 >= 1 or tier2 >= 2) else "Grade A")
+
+    return {
+        "project_id": project["id"],
+        "project_name": project["name"],
+        "function_count": len(ranked),
+        "tier1_count": tier1,
+        "tier2_count": tier2,
+        "failed_execution_runs": failed_runs,
+        "regression_grade": grade,
+        "queue": ranked,
+    }
