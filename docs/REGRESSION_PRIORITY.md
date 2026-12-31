@@ -6,3 +6,7 @@
 - **Tier-1 Immediate:** Score >= 55
 - **Tier-2 Elevated:** Score 30 - 54
 - **Tier-3 Standard:** Score < 30
+
+## REST API
+- `GET /api/projects/<id>/regression-priority`
+- `GET /api/analytics/regression-priority`
