@@ -51,3 +51,4 @@ class TestingConfig(Config):
     TESTING = True
     WTF_CSRF_ENABLED = False
     SEED_DEMO_DATA = False
+    SESSION_COOKIE_HTTPONLY = True
