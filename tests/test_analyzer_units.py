@@ -28,3 +28,13 @@ def test_code_analysis_engine_profiles_scanned_project(tmp_path: Path) -> None:
     fn_metrics = report["functions"][0]
     assert fn_metrics["cyclomatic_complexity"] >= 3
     assert len(fn_metrics["exceptions"]) >= 1
+
+
+def test_input_type_hints() -> None:
+    from analyzer.input_type_analyzer import analyze_input_types
+
+    specs = analyze_input_types([
+        {"name": "self", "kind": "self", "inferred_type": "any"},
+        {"name": "is_active", "kind": "positional", "inferred_type": "bool", "has_default": True, "default_value": "False"},
+    ])
+    assert len(specs) == 1 and specs[0]["expected_type"] == "bool"
