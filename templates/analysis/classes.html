@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import project_filter_form, table_card_close, table_card_open %}
 {% block title %}Classes — TestForge{% endblock %}
 {% block topbar_title %}Extracted Classes{% endblock %}
 
@@ -8,28 +9,11 @@
     <h1 class="tf-page-title">Extracted Python Classes</h1>
     <p class="tf-page-subtitle">Class definitions, inheritance bases, method counts, and constructor footprints.</p>
   </div>
-  <form method="get">
-    <select name="project_id" data-auto-submit class="form-select form-select-sm">
-      <option value="">All Projects</option>
-      {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
-    </select>
-  </form>
+  {{ project_filter_form(projects, selected_project_id) }}
 </div>
 
-<div class="tf-card">
-  <div class="table-responsive">
-    <table class="tf-table">
-      <thead>
-        <tr>
-          <th>Class Name</th>
-          <th>Project</th>
-          <th>File</th>
-          <th>Bases</th>
-          <th>Methods</th>
-          <th>Span</th>
-          <th>Docstring</th>
-        </tr>
-      </thead>
+{{ table_card_open() }}
+      <thead><tr><th>Class Name</th> <th>Project</th> <th>File</th> <th>Bases</th> <th>Methods</th> <th>Span</th> <th>Docstring</th></tr></thead>
       <tbody>
         {% for cls in classes %}
           <tr>
@@ -44,8 +28,5 @@
         {% else %}
           <tr><td colspan="7" class="text-center text-muted py-4">No classes detected in selected projects.</td></tr>
         {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+      {{ table_card_close() }}
 {% endblock %}
