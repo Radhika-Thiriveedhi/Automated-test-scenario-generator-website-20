@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import project_filter_form, table_card_close, table_card_open %}
 {% block title %}Recommendations — TestForge{% endblock %}
 {% block topbar_title %}Test Recommendations{% endblock %}
 
@@ -8,17 +9,10 @@
     <h1 class="tf-page-title">Prioritized Test &amp; Quality Recommendations</h1>
     <p class="tf-page-subtitle">Actionable suggestions ranked by Radon complexity, exception density, and weak-assertion checks.</p>
   </div>
-  <form method="get">
-    <select name="project_id" data-auto-submit class="form-select form-select-sm">
-      <option value="">All Projects</option>
-      {% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
-    </select>
-  </form>
+  {{ project_filter_form(projects, selected_project_id) }}
 </div>
 
-<div class="tf-card">
-  <div class="table-responsive">
-    <table class="tf-table">
+{{ table_card_open() }}
       <thead><tr><th>Priority</th><th>Category</th><th>Recommendation</th><th>Suggested Input / Expected</th><th>Status</th><th class="text-end">Action</th></tr></thead>
       <tbody>
         {% for r in recommendations %}
@@ -47,8 +41,5 @@
         {% else %}
           <tr><td colspan="6" class="text-center text-muted py-4">No recommendations queued.</td></tr>
         {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+      {{ table_card_close() }}
 {% endblock %}
