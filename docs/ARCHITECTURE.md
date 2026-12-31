@@ -17,3 +17,6 @@ SQLite foreign-key enforced schema in `database/schema.sql` managed via `databas
 - **Exception & Branch:** Explicit `raise` guards and uncovered AST branch predicates.
 
 See `docs/SECURITY.md` for CSRF, header hardening, and sandbox isolation controls.
+
+## Diagnostics & Auditing
+`analyzer/diagnostics.py`, `coverage/coverage_gap_auditor.py`, and `execution/artifact_verifier.py` provide full-lifecycle quality scoring.
