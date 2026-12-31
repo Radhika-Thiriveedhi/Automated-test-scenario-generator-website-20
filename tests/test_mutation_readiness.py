@@ -44,3 +44,10 @@ def test_mutation_readiness_api_routes(tmp_path: Path) -> None:
     assert r_one.status_code == 200 and r_one.get_json()["mutation_readiness"]["function_count"] >= 1
     r_all = client.get("/api/analytics/mutation-readiness")
     assert r_all.status_code == 200 and r_all.get_json()["portfolio"]["project_count"] == 1
+
+
+def test_mutation_readiness_404(tmp_path: Path) -> None:
+    class LocalCfg(TestingConfig):
+        DATABASE_PATH = tmp_path / "mut404.db"
+
+    assert create_app(LocalCfg).test_client().get("/api/projects/99999/mutation-readiness").status_code == 404
