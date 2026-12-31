@@ -2,21 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from recommendations.priority_calculator import calculate_priority
-
-
-def _loads(raw: Any) -> list[Any]:
-    if isinstance(raw, list):
-        return raw
-    if isinstance(raw, str):
-        try:
-            return json.loads(raw)
-        except Exception:
-            return []
-    return []
+from utils.helpers import loads_json
 
 
 def recommend_edge_and_quality(
@@ -38,7 +27,7 @@ def recommend_edge_and_quality(
         linked = tests_by_fn.get(fn_id, [])
         cats = {t.get("category") for t in linked}
 
-        boundaries = _loads(fn.get("boundaries") or fn.get("boundaries_json"))
+        boundaries = loads_json(fn.get("boundaries") or fn.get("boundaries_json"))
         if boundaries and "boundary" not in cats:
             score, label = calculate_priority(fn.get("cyclomatic_complexity", 1), "boundary_gap")
             vals = boundaries[0].get("test_values", [])
@@ -55,7 +44,7 @@ def recommend_edge_and_quality(
                 }
             )
 
-        exceptions = _loads(fn.get("exceptions") or fn.get("exceptions_json"))
+        exceptions = loads_json(fn.get("exceptions") or fn.get("exceptions_json"))
         if exceptions and "exception" not in cats:
             score, label = calculate_priority(
                 fn.get("cyclomatic_complexity", 1),

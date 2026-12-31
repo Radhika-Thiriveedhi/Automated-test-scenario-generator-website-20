@@ -23,14 +23,17 @@ def format_timestamp(ts: str | None) -> str:
     return str(ts).replace("T", " ")[:16]
 
 
-def loads_json(raw: str | None, default: Any = None) -> Any:
-    """Safely deserialize JSON text with fallback."""
-    if not raw:
-        return [] if default is None else default
+def loads_json(raw: Any, default: Any = None) -> Any:
+    """Safely deserialize JSON text or return pre-parsed collections with fallback."""
+    fallback = [] if default is None else default
+    if raw is None or raw == "":
+        return fallback
+    if isinstance(raw, (list, dict)):
+        return raw
     try:
         return json.loads(raw)
     except (json.JSONDecodeError, TypeError):
-        return [] if default is None else default
+        return fallback
 
 
 def category_badge_class(category: str | None) -> str:

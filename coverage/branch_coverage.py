@@ -2,19 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
-
-def _loads(raw: Any) -> list[Any]:
-    if isinstance(raw, list):
-        return raw
-    if isinstance(raw, str):
-        try:
-            return json.loads(raw)
-        except Exception:
-            return []
-    return []
+from utils.helpers import loads_json
 
 
 def compute_branch_coverage(
@@ -35,14 +25,14 @@ def compute_branch_coverage(
 
     for fn in testable:
         fn_id = int(fn["id"])
-        branches = _loads(fn.get("branches") or fn.get("branches_json"))
+        branches = loads_json(fn.get("branches") or fn.get("branches_json"))
         if not branches:
             branches = [{"branch_id": "B1", "label": "default path", "condition": "default"}]
 
         covered_ids: set[str] = set()
         linked = tests_by_fn.get(fn_id, [])
         for tc in linked:
-            covered_ids.update(_loads(tc.get("covered_branches") or tc.get("covered_branches_json")))
+            covered_ids.update(loads_json(tc.get("covered_branches") or tc.get("covered_branches_json")))
 
         # Non-exception functions with at least one positive test cover B1 by default if empty
         if not covered_ids and any(tc.get("category") == "positive" for tc in linked):
