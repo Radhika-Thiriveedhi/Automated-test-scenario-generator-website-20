@@ -77,3 +77,10 @@ def test_top_targets_capped_at_five() -> None:
 def test_empty_regression_portfolio() -> None:
     res = rollup_portfolio_regression_queue([])
     assert res["project_count"] == 0 and "No projects" in res["headline"]
+
+
+def test_multi_project_tier1_sort() -> None:
+    q_low = {"project_id": 1, "project_name": "Low", "tier1_count": 0, "failed_execution_runs": 0}
+    q_high = {"project_id": 2, "project_name": "High", "tier1_count": 4, "failed_execution_runs": 1}
+    res = rollup_portfolio_regression_queue([q_low, q_high])
+    assert res["total_tier1_hotspots"] == 4 and res["projects"][0]["project_name"] == "High"
