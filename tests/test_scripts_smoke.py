@@ -23,3 +23,13 @@ def test_scan_dups_detects_duplicate_files(tmp_path) -> None:
     a.write_text(body, encoding="utf-8")
     b.write_text(body, encoding="utf-8")
     assert _scan_dups([a, b], win=6, min_chars=120, strip_comments=True) >= 1
+
+
+def test_scan_dups_unique_files(tmp_path) -> None:
+    from scripts.check_quality import _scan_dups
+
+    a = tmp_path / "u1.py"
+    b = tmp_path / "u2.py"
+    a.write_text("alpha = 1\n", encoding="utf-8")
+    b.write_text("beta = 2\n", encoding="utf-8")
+    assert _scan_dups([a, b], win=6, min_chars=120, strip_comments=True) == 0
