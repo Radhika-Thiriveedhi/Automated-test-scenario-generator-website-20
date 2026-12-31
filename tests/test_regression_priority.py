@@ -51,3 +51,8 @@ def test_regression_api_404(tmp_path: Path) -> None:
 def test_failed_runs_elevate_grade_c() -> None:
     res = rank_project_regression_queue({"id": 5, "name": "Flaky"}, [{"id": 1, "name": "ok", "cyclomatic_complexity": 1}], [{"function_id": 1, "status": "approved"}], [{"failed_tests": 1}])
     assert res["regression_grade"] == "Grade C" and res["failed_execution_runs"] == 1
+
+
+def test_grade_a_clean_project() -> None:
+    res = rank_project_regression_queue({"id": 6, "name": "Clean"}, [{"id": 1, "name": "ok", "cyclomatic_complexity": 1}], [{"function_id": 1, "status": "approved"}], [])
+    assert res["regression_grade"] == "Grade A"
