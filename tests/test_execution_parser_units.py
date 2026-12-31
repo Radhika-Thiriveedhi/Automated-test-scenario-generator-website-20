@@ -38,3 +38,7 @@ def test_api_execution_endpoint_empty_runs(tmp_path) -> None:
     pid = client.post("/api/projects", json={"name": "ExecProj"}).get_json()["id"]
     res = client.get(f"/api/projects/{pid}/executions")
     assert res.status_code == 200 and res.get_json()["summary"]["total_runs"] == 0
+
+
+def test_execution_zero_tests() -> None:
+    assert build_execution_summary([{"total_tests": 0, "passed_tests": 0, "failed_tests": 0, "error_tests": 0, "duration_seconds": 0.0}])["pass_rate_pct"] == 0.0
