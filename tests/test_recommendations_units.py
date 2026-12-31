@@ -18,3 +18,10 @@ def test_recommendation_engine_flags_untested_function() -> None:
     cov_payload = {"details": {"missing_gaps": [{"function_id": 1, "gap_type": "Untested Function", "severity": "High", "detail": "0 tests"}]}}
     recs = RecommendationEngine().generate(fns, [], cov_payload)
     assert len(recs) >= 1
+
+
+def test_weak_assertion_recommendation() -> None:
+    fns = [{"id": 2, "name": "noop", "qualified_name": "noop", "cyclomatic_complexity": 1, "boundaries": [], "exceptions": []}]
+    cases = [{"id": 10, "function_id": 2, "status": "draft", "is_duplicate": 0, "assertion_quality_score": 40, "test_function_name": "test_noop"}]
+    recs = RecommendationEngine().generate(fns, cases, {"details": {"missing_gaps": []}})
+    assert any(r["category"] == "weak_assertion" for r in recs)
