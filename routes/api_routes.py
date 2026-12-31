@@ -116,3 +116,11 @@ def api_project_executions(project_id: int):
         return jsonify({"error": "Project not found"}), 404
     runs = TestSuiteModel.list_executions(conn, project_id)
     return jsonify({"executions": runs, "summary": build_execution_summary(runs)})
+
+
+@api_bp.get("/dashboard")
+def api_dashboard_summary():
+    conn = get_db()
+    projects = ProjectModel.list_all(conn)
+    executions = TestSuiteModel.list_executions(conn)
+    return jsonify({"total_projects": len(projects), "execution_summary": build_execution_summary(executions)})
