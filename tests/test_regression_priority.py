@@ -91,3 +91,9 @@ def test_rejected_ignored_in_regression() -> None:
     cases = [{"status": "rejected", "is_duplicate": 0}, {"status": "approved", "is_duplicate": 1}]
     res = compute_function_regression_priority(fn, cases)
     assert res["approved_scenarios"] == 0 and res["total_scenarios"] == 0
+
+
+def test_tier2_boundary() -> None:
+    fn = {"id": 10, "name": "mid", "cyclomatic_complexity": 3}
+    res = compute_function_regression_priority(fn, [{"status": "approved", "is_duplicate": 0}])
+    assert res["regression_tier"] in ("Tier-2 Elevated", "Tier-3 Standard")
