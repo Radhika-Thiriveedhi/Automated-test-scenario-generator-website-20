@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, request
 
+from analyzer.diagnostics import evaluate_project_diagnostics, rollup_portfolio_diagnostics
 from database.db import get_db
 from models.function_model import FunctionModel
 from models.project_model import ProjectModel
@@ -208,3 +209,27 @@ def api_create_custom_scenario(function_id: int):
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 404
     return jsonify({"id": tc_id, "scenario": TestCaseModel.get_by_id(conn, tc_id)}), 201
+
+
+def _load_project_diagnostics_tuple(conn, proj: dict) -> dict:
+    pid = int(proj["id"])
+    fns = FunctionModel.list_by_project(conn, pid)
+    cases = TestCaseModel.list_by_project(conn, pid)
+    cov = CoverageModel.get_latest_by_project(conn, pid)
+    return evaluate_project_diagnostics(proj, fns, cases, cov)
+
+
+@api_bp.get("/projects/<int:project_id>/diagnostics")
+def api_project_diagnostics(project_id: int):
+    conn = get_db()
+    proj = ProjectModel.get_by_id(conn, project_id)
+    if not proj:
+        return jsonify({"error": "Project not found"}), 404
+    return jsonify({"diagnostics": _load_project_diagnostics_tuple(conn, proj)})
+
+
+@api_bp.get("/analytics/diagnostics")
+def api_portfolio_diagnostics():
+    conn = get_db()
+    scorecards = [_load_project_diagnostics_tuple(conn, p) for p in ProjectModel.list_all(conn)]
+    return jsonify({"portfolio": rollup_portfolio_diagnostics(scorecards)})
