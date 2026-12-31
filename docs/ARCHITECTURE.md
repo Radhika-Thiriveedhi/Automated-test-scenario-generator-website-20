@@ -10,3 +10,8 @@
 
 ## Database Schema
 SQLite foreign-key enforced schema in `database/schema.sql` managed via `database/db.py` helpers.
+
+## Scenario Taxonomy
+- **Positive & Negative:** Happy-path typed defaults vs invalid/null perturbations.
+- **Boundary:** `K-1`, `K`, `K+1`, zero, and collection length edges.
+- **Exception & Branch:** Explicit `raise` guards and uncovered AST branch predicates.
