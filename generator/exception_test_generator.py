@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from generator.assertion_generator import evaluate_static_outcome, generate_assertion, score_assertion_quality
+from generator._scenario_utils import extract_generator_params
 from generator.positive_test_generator import _format_call
 from utils.constants import DEFAULT_VALID_VALUES
 from utils.validators import validate_identifier
@@ -59,10 +60,7 @@ def generate_exception_tests(
     if not exceptions:
         return []
 
-    params = [
-        p for p in func_record.get("parameters", [])
-        if p.get("kind") not in ("self", "cls", "var_positional", "var_keyword", "keyword_only")
-    ]
+    params = extract_generator_params(func_record, include_keyword_only=False)
     if not params:
         return []
 
