@@ -66,3 +66,9 @@ def test_regression_endpoint_security_headers(tmp_path: Path) -> None:
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
     assert "no-store" in (resp.headers.get("Cache-Control") or "")
+
+
+def test_top_targets_capped_at_five() -> None:
+    fns = [{"id": i, "name": f"f{i}", "cyclomatic_complexity": i} for i in range(1, 9)]
+    res = rank_project_regression_queue({"id": 7, "name": "Many"}, fns, [])
+    assert len(res["top_targets"]) == 5
