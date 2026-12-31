@@ -123,3 +123,10 @@ def test_api_patch_missing_scenario(tmp_path: Path) -> None:
     client = _client(tmp_path)
     resp = client.patch("/api/scenarios/99999/status", json={"status": "approved"})
     assert resp.status_code == 404
+
+
+def test_api_health_reflects_sample_ingest(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    assert client.get("/api/health").get_json()["project_count"] == 0
+    client.post("/api/projects/sample/calculator")
+    assert client.get("/api/health").get_json()["project_count"] == 1
